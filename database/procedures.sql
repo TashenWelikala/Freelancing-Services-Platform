@@ -5,9 +5,7 @@ IF DB_NAME() = N'FreelanceDB'
     THROW 53005, 'FreelanceDB procedure installation requires the clean-install session established by schema.sql.', 1;
 GO
 
--- ==========================================
 -- PROCEDURE 01: ACCEPT PROPOSAL
--- ==========================================
 
 CREATE OR ALTER PROCEDURE dbo.sp_AcceptProposal
 
@@ -158,9 +156,7 @@ END;
 GO
 
 
--- ==========================================
 -- PROCEDURE 02: RECORD PAYMENT
--- ==========================================
 
 CREATE OR ALTER PROCEDURE dbo.sp_RecordPayment
 
