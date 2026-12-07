@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            DISCOVER OPPORTUNITIES
+        </span>
+
+        <h1>Find your next project.</h1>
+
+        <p>
+            Explore opportunities in artificial intelligence
+            and emerging technologies.
+        </p>
+
+        {% if session.get('role') == 'Client' %}
+
+            <a class="project-button"
+               href="{{ url_for(
+                   'project_management.client_projects'
+               ) }}">
+                Post a Project
+            </a>
+
+        {% elif session.get('role') == 'Freelancer' %}
+
+            <a class="project-button"
+               href="{{ url_for(
+                   'proposal_management.my_proposals'
+               ) }}">
+                My Proposals
+            </a>
+
+        {% endif %}
+
+    </header>
+
+    <form method="GET"
+          action="{{ url_for('projects') }}"
+          class="project-search">
+
+        <input type="search"
+               name="search"
+               placeholder="Search projects or AI services..."
+               value="{{ search }}">
+
+        <button type="submit" class="project-button">
+            Search
+        </button>
+
+    </form>
+
+    <p>{{ projects|length }} available projects</p>
+
+    <div class="project-grid">
+
+        {% for project in projects %}
+
+            <article class="project-card">
+
+                <span class="project-category">
+                    {{ project.ServiceName }}
+                </span>
+
+                <h3>{{ project.ProjectTitle }}</h3>
+
+                <p>{{ project.Description }}</p>
+
+                {% if project.RequiredSkills %}
+
+                    <div class="project-skills">
+
+                        {% for skill in project.RequiredSkills.split(', ') %}
+
+                            <span>{{ skill }}</span>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+                <div class="project-meta">
+
+                    <strong>
+                        LKR {{ "{:,.2f}".format(project.Budget) }}
+                    </strong>
+
+                    <span>
+                        Deadline:
+                        {{ project.Deadline.strftime('%d %b %Y') }}
+                    </span>
+
+                </div>
+
+                <span class="project-status">Open</span>
+
+                {% if session.get('role') == 'Freelancer' %}
+
+                    <div style="margin-top:20px;">
+
+                        <a class="project-button"
+                           href="{{ url_for(
+                               'proposal_management.submit_proposal',
+                               project_id=project.ProjectID
+                           ) }}">
+                            Apply Now
+                        </a>
+
+                    </div>
+
+                {% elif not session.get('user_id') %}
+
+                    <div style="margin-top:20px;">
+
+                        <a class="project-button"
+                           href="{{ url_for('auth.login') }}">
+                            Login to Apply
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </article>
+
+        {% else %}
+
+            <div class="project-empty">
+
+                <h2>No projects available.</h2>
+
+                <p>New opportunities will appear here.</p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

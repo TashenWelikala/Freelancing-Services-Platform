@@ -1,0 +1,438 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<style>
+
+    .manage-project-card {
+        background: #FFFFFF;
+        border: 1px solid #D2DCD3;
+        border-radius: 10px;
+        padding: 28px;
+        margin-bottom: 25px;
+    }
+
+    .manage-project-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .manage-project-header h2 {
+        color: #203A32;
+        margin: 12px 0;
+    }
+
+    .manage-project-description {
+        color: #53665D;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .manage-project-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin: 25px 0;
+    }
+
+    .manage-project-stat {
+        background: #F5F4EC;
+        padding: 20px;
+        border-radius: 6px;
+    }
+
+    .manage-project-stat small {
+        display: block;
+        color: #53665D;
+        margin-bottom: 8px;
+    }
+
+    .manage-project-stat strong {
+        color: #203A32;
+    }
+
+    .manage-project-editor {
+        background: #F5F4EC;
+        padding: 24px;
+        border-radius: 8px;
+        margin: 20px 0;
+    }
+
+    .manage-project-editor summary {
+        cursor: pointer;
+        color: #203A32;
+        font-weight: 600;
+    }
+
+    .manage-project-editor form {
+        margin-top: 25px;
+    }
+
+    .manage-project-notice {
+        background: #E3EBE4;
+        color: #53665D;
+        padding: 16px;
+        border-radius: 6px;
+        font-size: 13px;
+        margin: 20px 0;
+    }
+
+    .cancel-button {
+        padding: 12px 18px;
+        border: 1px solid #A6534B;
+        background: transparent;
+        color: #A6534B;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .cancel-button:hover {
+        background: #A6534B;
+        color: #FFFFFF;
+    }
+
+    .cancel-section {
+        border-top: 1px solid #D2DCD3;
+        padding-top: 20px;
+        margin-top: 20px;
+    }
+
+    .cancel-section p {
+        color: #53665D;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .cancelled-status {
+        background: #F1DDDA !important;
+        color: #8A433B !important;
+    }
+
+    @media (max-width: 700px) {
+
+        .manage-project-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .manage-project-card {
+            padding: 20px;
+        }
+
+    }
+
+</style>
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            CLIENT WORKSPACE / PROJECT MANAGEMENT
+        </span>
+
+        <h1>Manage My Projects.</h1>
+
+        <p>
+            Review, update and manage your published projects.
+        </p>
+
+        <a class="project-button"
+           href="{{ url_for(
+               'project_management.client_projects'
+           ) }}">
+
+            Publish New Project
+
+        </a>
+
+        <a class="project-secondary"
+           href="{{ url_for('auth.client_dashboard') }}">
+
+            Back to Dashboard
+
+        </a>
+
+    </header>
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="project-message">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <p>{{ projects|length }} published projects</p>
+
+    {% for project in projects %}
+
+        <article class="manage-project-card">
+
+            <div class="manage-project-header">
+
+                <div>
+
+                    <span class="project-category">
+
+                        PROJECT #{{ project.ProjectID }}
+                        / {{ project.ServiceName }}
+
+                    </span>
+
+                    <h2>{{ project.ProjectTitle }}</h2>
+
+                </div>
+
+                <span class="project-status
+                    {% if project.Status == 'Cancelled' %}
+                        cancelled-status
+                    {% endif %}">
+
+                    {{ project.Status }}
+
+                </span>
+
+            </div>
+
+            <p class="manage-project-description">
+
+                {{ project.Description }}
+
+            </p>
+
+            <div class="manage-project-stats">
+
+                <div class="manage-project-stat">
+
+                    <small>Project Budget</small>
+
+                    <strong>
+
+                        LKR {{ "{:,.2f}".format(
+                            project.Budget
+                        ) }}
+
+                    </strong>
+
+                </div>
+
+                <div class="manage-project-stat">
+
+                    <small>Deadline</small>
+
+                    <strong>
+
+                        {{ project.Deadline.strftime(
+                            '%d %b %Y'
+                        ) }}
+
+                    </strong>
+
+                </div>
+
+                <div class="manage-project-stat">
+
+                    <small>Received Proposals</small>
+
+                    <strong>
+
+                        {{ project.TotalProposals }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            {% if project.RequiredSkills %}
+
+                <h4>Required Skills</h4>
+
+                <div class="project-skills">
+
+                    {% for skill in project.RequiredSkills.split(', ') %}
+
+                        <span>{{ skill }}</span>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+            <!-- EDIT PROJECT -->
+
+            {% if project.Status == 'Open'
+                  and project.TotalProposals == 0 %}
+
+                <details class="manage-project-editor">
+
+                    <summary>Edit Project Details</summary>
+
+                    <form method="POST"
+                          class="project-form"
+                          action="{{ url_for(
+                              'project_editing.update_project',
+                              project_id=project.ProjectID
+                          ) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <input type="hidden"
+                               name="action"
+                               value="edit">
+
+                        <label>Project Title</label>
+
+                        <input type="text"
+                               name="project_title"
+                               value="{{ project.ProjectTitle }}"
+                               maxlength="150"
+                               required>
+
+                        <label>Description</label>
+
+                        <textarea name="description"
+                                  maxlength="2000"
+                                  required>{{ project.Description }}</textarea>
+
+                        <label>Budget (LKR)</label>
+
+                        <input type="number"
+                               name="budget"
+                               min="0.01"
+                               max="9999999999.99"
+                               step="0.01"
+                               value="{{ project.Budget }}"
+                               required>
+
+                        <label>Deadline</label>
+
+                        <input type="date"
+                               name="deadline"
+                               min="{{ today }}"
+                               value="{{ project.Deadline.isoformat() }}"
+                               required>
+
+                        <button type="submit"
+                                class="project-button">
+
+                            Save Project Changes
+
+                        </button>
+
+                    </form>
+
+                </details>
+
+            {% elif project.Status == 'Open' %}
+
+                <div class="manage-project-notice">
+
+                    This project has received proposals.
+                    Editing is disabled to protect applicants.
+
+                </div>
+
+                <a class="project-secondary"
+                   href="{{ url_for(
+                       'client_proposals.received_proposals'
+                   ) }}">
+
+                    View Received Proposals
+
+                </a>
+
+            {% else %}
+
+                <div class="manage-project-notice">
+
+                    This project's current status prevents
+                    further editing or cancellation.
+
+                </div>
+
+            {% endif %}
+
+            <!-- CANCEL PROJECT -->
+
+            {% if project.Status == 'Open'
+                  and project.AcceptedProposals == 0 %}
+
+                <div class="cancel-section">
+
+                    <h4>Cancel Project</h4>
+
+                    <p>
+
+                        Cancelling removes the project from
+                        public listings and rejects all pending
+                        proposals. This action cannot be undone.
+
+                    </p>
+
+                    <form method="POST"
+                          action="{{ url_for(
+                              'project_editing.update_project',
+                              project_id=project.ProjectID
+                          ) }}"
+                          onsubmit="return confirm('Are you sure you want to cancel this project?');">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <input type="hidden"
+                               name="action"
+                               value="cancel">
+
+                        <button type="submit"
+                                class="cancel-button">
+
+                            Cancel Project
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endif %}
+
+        </article>
+
+    {% else %}
+
+        <div class="project-empty">
+
+            <h2>No published projects yet.</h2>
+
+            <p>
+                Publish your first project to get started.
+            </p>
+
+            <a class="project-button"
+               href="{{ url_for(
+                   'project_management.client_projects'
+               ) }}">
+
+                Publish a Project
+
+            </a>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

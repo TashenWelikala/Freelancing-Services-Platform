@@ -1,0 +1,504 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<style>
+
+    .service-icon {
+        width: 58px;
+        height: 58px;
+        background: #E3EBE4;
+        color: #203A32;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 22px;
+    }
+
+    .service-icon svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .service-card {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .service-description {
+        color: #53665D;
+        line-height: 1.7;
+        flex: 1;
+        margin-bottom: 24px;
+    }
+
+    .service-statistics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        border-top: 1px solid #D2DCD3;
+        padding: 20px 0;
+    }
+
+    .service-statistics span {
+        display: block;
+        font-size: 12px;
+        color: #53665D;
+        margin-bottom: 6px;
+    }
+
+    .service-statistics strong {
+        font-size: 17px;
+        color: #203A32;
+    }
+
+    .service-card .project-button {
+        text-align: center;
+        margin-top: 12px;
+    }
+
+    .service-selected {
+        background: #203A32;
+        color: #F5F4EC;
+        border-radius: 12px;
+        padding: 36px;
+        margin: 35px 0;
+    }
+
+    .service-selected h2 {
+        color: #FFFFFF;
+        font-size: 30px;
+        margin: 12px 0;
+    }
+
+    .service-selected p {
+        color: #C4D0C7;
+        line-height: 1.7;
+    }
+
+    .service-avatar {
+        height: 55px;
+        width: 55px;
+        border-radius: 50%;
+        background: #C4D0C7;
+        color: #203A32;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: 700;
+        font-size: 22px;
+        margin-bottom: 18px;
+    }
+
+    .service-rating {
+        color: #9C782C;
+        font-weight: 600;
+        margin: 15px 0;
+    }
+
+    .service-title {
+        color: #537B68;
+        font-size: 13px;
+    }
+
+    .service-offerings {
+        margin-bottom: 50px;
+        scroll-margin-top: 100px;
+    }
+
+    .service-cta {
+        background: #E3EBE4;
+        border-radius: 12px;
+        padding: 40px;
+        text-align: center;
+        margin-top: 50px;
+    }
+
+    .service-cta h2 {
+        color: #203A32;
+        font-size: 30px;
+    }
+
+    .service-cta p {
+        color: #53665D;
+        margin: 15px 0 25px;
+    }
+
+    @media (max-width: 600px) {
+
+        .service-selected,
+        .service-cta {
+            padding: 24px;
+        }
+
+        .service-selected h2,
+        .service-cta h2 {
+            font-size: 24px;
+        }
+
+        .service-statistics {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+</style>
+
+<div class="project-workspace">
+
+    <!-- PAGE HEADER -->
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            THE AI SERVICES MARKETPLACE
+        </span>
+
+        <h1>Expertise. Without limits.</h1>
+
+        <p>
+            Discover specialized AI services delivered
+            by independent professionals.
+        </p>
+
+        {% if session.get('role') == 'Freelancer' %}
+
+            <a class="project-button"
+               href="{{ url_for(
+                   'freelancer_management.profile'
+               ) }}">
+
+                Manage My Services
+
+            </a>
+
+        {% endif %}
+
+    </header>
+
+    <!-- SEARCH -->
+
+    <form method="GET"
+          action="{{ url_for('services') }}"
+          class="project-search">
+
+        <input type="search"
+               name="search"
+               value="{{ search }}"
+               placeholder="Search AI services...">
+
+        <button class="project-button"
+                type="submit">
+
+            Search Services
+
+        </button>
+
+        {% if search %}
+
+            <a class="project-secondary"
+               href="{{ url_for('services') }}">
+
+                Clear
+
+            </a>
+
+        {% endif %}
+
+    </form>
+
+    <p>
+        {{ services|length }} service categories
+    </p>
+
+    <!-- SERVICE CATEGORIES -->
+
+    <div class="project-grid">
+
+        {% for service in services %}
+
+            <article class="project-card service-card">
+
+                <div class="service-icon">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <rect x="5" y="5"
+                              width="14" height="14"
+                              rx="3"/>
+
+                        <rect x="9" y="9"
+                              width="6" height="6"
+                              rx="1"/>
+
+                        <path d="M9 2v3M15 2v3
+                                 M9 19v3M15 19v3
+                                 M2 9h3M2 15h3
+                                 M19 9h3M19 15h3"/>
+
+                    </svg>
+
+                </div>
+
+                <span class="project-category">
+                    AI SERVICE / {{ service.ServiceID }}
+                </span>
+
+                <h3>{{ service.ServiceName }}</h3>
+
+                <p class="service-description">
+
+                    {{ service.Description or
+                       'Explore specialized professional services.' }}
+
+                </p>
+
+                <div class="service-statistics">
+
+                    <div>
+
+                        <span>Available Freelancers</span>
+
+                        <strong>
+                            {{ service.AvailableFreelancers }}
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Starting From</span>
+
+                        <strong>
+
+                            {% if service.StartingRate is not none %}
+
+                                LKR {{ "{:,.2f}".format(
+                                    service.StartingRate
+                                ) }}
+
+                            {% else %}
+
+                                Not available
+
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <a class="project-button"
+                   href="{{ url_for(
+                       'services',
+                       service_id=service.ServiceID,
+                       search=search
+                   ) }}#offerings">
+
+                    Explore Service
+
+                </a>
+
+            </article>
+
+        {% else %}
+
+            <div class="project-empty">
+
+                <h2>No services found.</h2>
+
+                <p>
+                    Try searching for another service category.
+                </p>
+
+                <a class="project-secondary"
+                   href="{{ url_for('services') }}">
+
+                    View All Services
+
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- SELECTED SERVICE -->
+
+    {% if selected_service %}
+
+        <section id="offerings"
+                 class="service-offerings">
+
+            <div class="service-selected">
+
+                <span>EXPLORE AVAILABLE TALENT</span>
+
+                <h2>
+                    {{ selected_service.ServiceName }}
+                </h2>
+
+                <p>
+                    {{ selected_service.Description or
+                       'Discover available professionals.' }}
+                </p>
+
+                <p>
+
+                    {{ offerings|length }}
+                    available freelancers
+
+                </p>
+
+            </div>
+
+            <div class="project-grid">
+
+                {% for freelancer in offerings %}
+
+                    <article class="project-card">
+
+                        <div class="service-avatar">
+
+                            {{ freelancer.FullName[0]|upper }}
+
+                        </div>
+
+                        <h3>
+                            {{ freelancer.FullName }}
+                        </h3>
+
+                        <span class="service-title">
+
+                            {{ freelancer.ProfileTitle }}
+
+                        </span>
+
+                        <div class="service-rating">
+
+                            {% if freelancer.AverageRating is not none %}
+
+                                ★ {{ "%.1f"|format(
+                                    freelancer.AverageRating
+                                ) }}/5
+
+                            {% else %}
+
+                                No reviews yet
+
+                            {% endif %}
+
+                        </div>
+
+                        <p>
+
+                            {{ freelancer.Bio or
+                               'Professional biography not provided.' }}
+
+                        </p>
+
+                        <div class="project-meta">
+
+                            <span>Listed Service Price</span>
+
+                            <strong>
+
+                                LKR {{ "{:,.2f}".format(
+                                    freelancer.ServiceRate
+                                ) }}
+
+                            </strong>
+
+                        </div>
+
+                        <span class="project-status">
+
+                            Available
+
+                        </span>
+
+                        <a class="project-secondary"
+                           href="{{ url_for(
+                               'freelancers',
+                               search=freelancer.FullName
+                           ) }}">
+
+                            Find Freelancer
+
+                        </a>
+
+                    </article>
+
+                {% else %}
+
+                    <div class="project-empty">
+
+                        <h2>
+                            No available freelancers yet.
+                        </h2>
+
+                        <p>
+                            You can still publish a project
+                            and receive proposals.
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+    <!-- CALL TO ACTION -->
+
+    <section class="service-cta">
+
+        <h2>Have something bigger in mind?</h2>
+
+        <p>
+            Publish your own AI project and receive
+            proposals from specialized professionals.
+        </p>
+
+        {% if session.get('role') == 'Client' %}
+
+            <a class="project-button"
+               href="{{ url_for(
+                   'project_management.client_projects'
+               ) }}">
+
+                Post a Project
+
+            </a>
+
+        {% else %}
+
+            <a class="project-button"
+               href="{{ url_for('projects') }}">
+
+                Explore Projects
+
+            </a>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<style>
+
+    .profile-layout {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 25px;
+        margin-top: 30px;
+    }
+
+    .profile-avatar {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: #C4D0C7;
+        color: #203A32;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        font-weight: 700;
+        margin: 0 auto 20px;
+    }
+
+    .profile-identity {
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-identity h2 {
+        color: #203A32;
+        margin-bottom: 10px;
+    }
+
+    .profile-account-info {
+        border-top: 1px solid #D2DCD3;
+        margin-top: 25px;
+        padding-top: 20px;
+        text-align: left;
+    }
+
+    .profile-account-info small {
+        display: block;
+        color: #53665D;
+        margin-bottom: 8px;
+    }
+
+    .profile-account-info p {
+        margin-bottom: 20px;
+    }
+
+    .profile-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin: 25px 0;
+    }
+
+    .profile-stat {
+        background: #FFFFFF;
+        border: 1px solid #D2DCD3;
+        padding: 25px;
+        border-radius: 8px;
+    }
+
+    .profile-stat span {
+        color: #53665D;
+        font-size: 13px;
+    }
+
+    .profile-stat h2 {
+        color: #203A32;
+        font-size: 28px;
+        margin: 10px 0 0;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-payment-total {
+        background: #203A32;
+        color: #F5F4EC;
+        border-radius: 10px;
+        padding: 30px;
+        margin-top: 25px;
+    }
+
+    .profile-payment-total h2 {
+        color: #FFFFFF;
+        font-size: 32px;
+        margin: 15px 0;
+    }
+
+    .profile-payment-total p {
+        color: #C4D0C7;
+        font-size: 13px;
+    }
+
+    .profile-note {
+        background: #E3EBE4;
+        padding: 15px;
+        border-radius: 6px;
+        color: #53665D;
+        font-size: 13px;
+        margin: 20px 0;
+    }
+
+    .readonly-field {
+        background: #E3EBE4 !important;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 800px) {
+
+        .profile-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 450px) {
+
+        .profile-stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+</style>
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            CLIENT WORKSPACE / ACCOUNT SETTINGS
+        </span>
+
+        <h1>My Profile.</h1>
+
+        <p>
+            Manage your personal information
+            and monitor your platform activity.
+        </p>
+
+        <a class="project-secondary"
+           href="{{ url_for('auth.client_dashboard') }}">
+
+            Back to Dashboard
+
+        </a>
+
+    </header>
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="project-message">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <div class="profile-layout">
+
+        <!-- CLIENT INFORMATION -->
+
+        <aside class="project-card profile-identity">
+
+            <div class="profile-avatar">
+                {{ client.ClientName[0]|upper }}
+            </div>
+
+            <h2>{{ client.ClientName }}</h2>
+
+            <span class="project-status">
+                {{ client.ClientType }} Client
+            </span>
+
+            <div class="profile-account-info">
+
+                <small>Email Address</small>
+                <p>{{ client.Email }}</p>
+
+                <small>Client ID</small>
+                <p>#{{ client.ClientID }}</p>
+
+                <small>Member Since</small>
+
+                <p>
+                    {{ client.CreatedDate.strftime(
+                        '%d %B %Y'
+                    ) }}
+                </p>
+
+                <small>Account Role</small>
+                <p>Client</p>
+
+            </div>
+
+        </aside>
+
+        <!-- EDIT PROFILE -->
+
+        <section class="project-panel">
+
+            <h2>Personal Information</h2>
+
+            <p>
+                Update your account and contact details.
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for(
+                      'client_management.profile'
+                  ) }}"
+                  class="project-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label for="client_name">
+                    Full Name / Organization Name
+                </label>
+
+                <input type="text"
+                       id="client_name"
+                       name="client_name"
+                       value="{{ client.ClientName }}"
+                       maxlength="100"
+                       required>
+
+                <label for="email">Email Address</label>
+
+                <input type="email"
+                       id="email"
+                       value="{{ client.Email }}"
+                       class="readonly-field"
+                       readonly>
+
+                <label for="phone">Phone Number</label>
+
+                <input type="tel"
+                       id="phone"
+                       name="phone"
+                       value="{{ client.Phone or '' }}"
+                       maxlength="20"
+                       placeholder="Enter your phone number">
+
+                <label for="client_type">Client Type</label>
+
+                <select name="client_type"
+                        id="client_type"
+                        required>
+
+                    {% for item in [
+                        'Individual',
+                        'Organization'
+                    ] %}
+
+                        <option value="{{ item }}"
+                            {% if client.ClientType == item %}
+                                selected
+                            {% endif %}>
+
+                            {{ item }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <div class="profile-note">
+
+                    Your registered email address is read-only
+                    and cannot be changed from this page.
+
+                </div>
+
+                <button type="submit"
+                        class="project-button">
+
+                    Save Profile Changes
+
+                </button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+    <!-- PROJECT STATISTICS -->
+
+    <section class="project-panel">
+
+        <h2>Your Project Activity</h2>
+
+        <div class="profile-stats-grid">
+
+            {% for label, value in [
+
+                ('Total Projects',
+                    statistics.TotalProjects),
+
+                ('Open Projects',
+                    statistics.OpenProjects),
+
+                ('Active Projects',
+                    statistics.ActiveProjects),
+
+                ('Completed Projects',
+                    statistics.CompletedProjects),
+
+                ('Cancelled Projects',
+                    statistics.CancelledProjects)
+
+            ] %}
+
+                <div class="profile-stat">
+
+                    <span>{{ label }}</span>
+
+                    <h2>{{ value }}</h2>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <a class="project-button"
+           href="{{ url_for(
+               'project_management.client_projects'
+           ) }}">
+
+            Manage My Projects
+
+        </a>
+
+    </section>
+
+    <!-- PAYMENT SUMMARY -->
+
+    <section class="profile-payment-total">
+
+        <span>TOTAL RECORDED PAYMENTS</span>
+
+        <h2>
+            LKR {{ "{:,.2f}".format(total_spent) }}
+        </h2>
+
+        <p>
+            Total completed demonstration payments
+            recorded across your projects.
+        </p>
+
+        <a class="project-secondary"
+           style="color: #FFFFFF; border-color: #C4D0C7;"
+           href="{{ url_for(
+               'payment_management.payments'
+           ) }}">
+
+            View Payment History
+
+        </a>
+
+    </section>
+
+</div>
+
+{% endblock %}

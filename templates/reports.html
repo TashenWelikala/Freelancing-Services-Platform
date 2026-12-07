@@ -1,0 +1,635 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='admin.css') }}">
+
+<style>
+
+    .report-table-wrapper {
+        overflow-x: auto;
+        margin-top: 20px;
+    }
+
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .report-table th {
+        background: #E3EBE4;
+        color: #203A32;
+        padding: 15px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .report-table td {
+        padding: 15px;
+        border-bottom: 1px solid #E3EBE4;
+    }
+
+    .report-table tbody tr:hover {
+        background: #F5F4EC;
+    }
+
+    .report-empty {
+        text-align: center;
+        color: #53665D;
+        padding: 30px !important;
+    }
+
+    .report-progress {
+        height: 9px;
+        background: #E3EBE4;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 15px;
+    }
+
+    .report-progress-fill {
+        height: 100%;
+        background: #729D89;
+        border-radius: 10px;
+    }
+
+    .report-description {
+        font-size: 13px;
+        color: #53665D;
+        margin-bottom: 20px;
+    }
+
+    .report-print {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 6px;
+        background: #203A32;
+        color: white;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+
+    .report-notice {
+        background: #E3EBE4;
+        padding: 15px;
+        font-size: 13px;
+        border-radius: 6px;
+        margin: 20px 0;
+    }
+
+    @media print {
+
+        .admin-sidebar,
+        .report-print,
+        .admin-role {
+            display: none;
+        }
+
+        .admin-layout {
+            display: block;
+        }
+
+        .admin-main {
+            padding: 0;
+        }
+
+        .admin-panel,
+        .stat-card {
+            break-inside: avoid;
+        }
+
+    }
+
+</style>
+
+<div class="admin-layout">
+
+    {% include "admin_sidebar.html" %}
+
+    <main class="admin-main">
+
+        <div class="admin-header">
+
+            <div>
+
+                <span class="admin-eyebrow">
+                    PLATFORM MANAGEMENT / ANALYTICS
+                </span>
+
+                <h1>Reports & Analytics.</h1>
+
+                <p>
+                    Monitor performance and make informed decisions.
+                </p>
+
+                <button class="report-print"
+                        onclick="window.print()">
+
+                    Print / Save as PDF
+
+                </button>
+
+            </div>
+
+            <span class="admin-role">
+                Administrator
+            </span>
+
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+
+                <span>Total Projects</span>
+
+                <h2>{{ summary.TotalProjects }}</h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <span>Completed Projects</span>
+
+                <h2>{{ summary.CompletedProjects }}</h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <span>Total Proposals</span>
+
+                <h2>{{ summary.TotalProposals }}</h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <span>Proposal Acceptance Rate</span>
+
+                <h2>{{ "%.1f"|format(acceptance_rate) }}%</h2>
+
+                <div class="report-progress">
+
+                    <div class="report-progress-fill"
+                         style="width:{{ acceptance_rate }}%;">
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <span>Project Completion Rate</span>
+
+                <h2>{{ "%.1f"|format(completion_rate) }}%</h2>
+
+                <div class="report-progress">
+
+                    <div class="report-progress-fill"
+                         style="width:{{ completion_rate }}%;">
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <span>Recorded Payments (LKR)</span>
+
+                <h2>
+                    {{ "{:,.2f}".format(summary.TotalPayments) }}
+                </h2>
+
+            </div>
+
+        </div>
+
+        <div class="report-notice">
+            Payment statistics represent demonstration
+            transactions recorded in the database.
+        </div>
+
+        <!-- PROJECT REPORT -->
+
+        <section class="admin-panel">
+
+            <h2>01. Project Status Report</h2>
+
+            <p class="report-description">
+                Analyse project activity and budget distribution
+                across different workflow stages.
+            </p>
+
+            <div class="report-table-wrapper">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Projects</th>
+                            <th>Total Budget (LKR)</th>
+                            <th>Average Budget (LKR)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in project_report %}
+
+                        <tr>
+
+                            <td>{{ row.Status }}</td>
+
+                            <td>{{ row.TotalProjects }}</td>
+
+                            <td>
+                                {{ "{:,.2f}".format(row.TotalBudget) }}
+                            </td>
+
+                            <td>
+                                {{ "{:,.2f}".format(row.AverageBudget) }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="report-empty">
+                                No project records available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- PROPOSAL REPORT -->
+
+        <section class="admin-panel">
+
+            <h2>02. Proposal Analysis</h2>
+
+            <p class="report-description">
+                Compare proposal outcomes, bid amounts
+                and proposed delivery durations.
+            </p>
+
+            <div class="report-table-wrapper">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Total Proposals</th>
+                            <th>Average Bid (LKR)</th>
+                            <th>Average Delivery Days</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in proposal_report %}
+
+                        <tr>
+
+                            <td>{{ row.ProposalStatus }}</td>
+
+                            <td>{{ row.TotalProposals }}</td>
+
+                            <td>
+                                {{ "{:,.2f}".format(row.AverageBid) }}
+                            </td>
+
+                            <td>
+                                {{ "%.1f"|format(row.AverageDelivery) }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="report-empty">
+                                No proposal records available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- SERVICE REPORT -->
+
+        <section class="admin-panel">
+
+            <h2>03. AI Service Demand</h2>
+
+            <p class="report-description">
+                Identify the most requested AI services
+                and their associated project budgets.
+            </p>
+
+            <div class="report-table-wrapper">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Total Projects</th>
+                            <th>Total Budget (LKR)</th>
+                            <th>Average Budget (LKR)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in service_report %}
+
+                        <tr>
+
+                            <td>{{ row.ServiceName }}</td>
+
+                            <td>{{ row.TotalProjects }}</td>
+
+                            <td>
+                                {{ "{:,.2f}".format(row.TotalBudget) }}
+                            </td>
+
+                            <td>
+
+                                {% if row.AverageBudget is not none %}
+
+                                    {{ "{:,.2f}".format(
+                                        row.AverageBudget
+                                    ) }}
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="report-empty">
+                                No service categories available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- FREELANCER PERFORMANCE -->
+
+        <section class="admin-panel">
+
+            <h2>04. Freelancer Performance</h2>
+
+            <p class="report-description">
+                Evaluate assignment completion
+                and client satisfaction.
+            </p>
+
+            <div class="report-notice">
+
+                Platform average client rating:
+
+                {% if summary.AverageRating %}
+
+                    {{ "%.1f"|format(summary.AverageRating) }}/5
+
+                {% else %}
+
+                    No ratings yet
+
+                {% endif %}
+
+            </div>
+
+            <div class="report-table-wrapper">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>Freelancer</th>
+                            <th>Professional Title</th>
+                            <th>Assignments</th>
+                            <th>Completed</th>
+                            <th>Rating</th>
+                            <th>Reviews</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in freelancer_report %}
+
+                        <tr>
+
+                            <td>{{ row.FullName }}</td>
+
+                            <td>{{ row.ProfileTitle }}</td>
+
+                            <td>{{ row.TotalAssignments }}</td>
+
+                            <td>{{ row.CompletedAssignments }}</td>
+
+                            <td>
+
+                                {% if row.AverageRating is not none %}
+
+                                    ★ {{ "%.1f"|format(
+                                        row.AverageRating
+                                    ) }}
+
+                                {% else %}
+
+                                    Not rated
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>{{ row.ReviewCount }}</td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6" class="report-empty">
+                                No freelancer records available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- PAYMENT REPORT -->
+
+        <section class="admin-panel">
+
+            <h2>05. Payment Analysis</h2>
+
+            <p class="report-description">
+                Track recorded transaction values
+                grouped by payment method and status.
+            </p>
+
+            <div class="report-table-wrapper">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>Payment Method</th>
+                            <th>Status</th>
+                            <th>Transactions</th>
+                            <th>Total Amount (LKR)</th>
+                            <th>Average Amount (LKR)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in payment_report %}
+
+                        <tr>
+
+                            <td>{{ row.PaymentMethod }}</td>
+
+                            <td>{{ row.PaymentStatus }}</td>
+
+                            <td>{{ row.TotalTransactions }}</td>
+
+                            <td>
+                                {{ "{:,.2f}".format(row.TotalAmount) }}
+                            </td>
+
+                            <td>
+                                {{ "{:,.2f}".format(row.AverageAmount) }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" class="report-empty">
+                                No payment records available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- MONTHLY REPORT -->
+
+        <section class="admin-panel">
+
+            <h2>06. Monthly Project Activity</h2>
+
+            <p class="report-description">
+                Monitor project activity and budget trends
+                over time.
+            </p>
+
+            <div class="report-table-wrapper">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Projects Published</th>
+                            <th>Total Budget (LKR)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in monthly_report %}
+
+                        <tr>
+
+                            <td>{{ row.ReportMonth }}</td>
+
+                            <td>{{ row.TotalProjects }}</td>
+
+                            <td>
+                                {{ "{:,.2f}".format(row.TotalBudget) }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="3" class="report-empty">
+                                No monthly activity available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<style>
+
+    .review-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .review-section {
+        background: #F5F4EC;
+        border: 1px solid #D2DCD3;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+
+    .review-stars {
+        font-size: 26px;
+        color: #B28B36;
+        letter-spacing: 3px;
+        margin: 12px 0;
+    }
+
+    .rating-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .rating-option {
+        background: #FFFFFF;
+        border: 1px solid #C4D0C7;
+        border-radius: 6px;
+        padding: 12px;
+        cursor: pointer;
+    }
+
+    .rating-option:has(input:checked) {
+        background: #E3EBE4;
+        border-color: #729D89;
+    }
+
+    .rating-option input {
+        width: auto !important;
+    }
+
+    @media (max-width: 800px) {
+
+        .review-grid {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+</style>
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            {{ role|upper }} WORKSPACE / REVIEWS
+        </span>
+
+        <h1>Reviews & Ratings.</h1>
+
+        <p>
+            Share your experience and build professional trust.
+        </p>
+
+        <a class="project-secondary"
+           href="{{ url_for(
+               'auth.client_dashboard'
+               if role == 'Client'
+               else 'auth.freelancer_dashboard'
+           ) }}">
+            Back to Dashboard
+        </a>
+
+    </header>
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="project-message">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <div class="review-grid">
+
+        {% for review in reviews %}
+
+        <article class="project-card">
+
+            <span class="project-category">
+                ASSIGNMENT #{{ review.AssignmentID }}
+            </span>
+
+            <h3>{{ review.ProjectTitle }}</h3>
+
+            <p>
+                {{ 'Freelancer' if role == 'Client'
+                   else 'Client' }}:
+
+                <strong>
+                    {{ review.FreelancerName if role == 'Client'
+                       else review.ClientName }}
+                </strong>
+            </p>
+
+            <span class="project-status">
+                Completed Project
+            </span>
+
+            {% if review.ReviewID %}
+
+                <div class="review-section">
+
+                    <h4>Your Review</h4>
+
+                    <div class="review-stars">
+
+                        {{ '★' * review.Rating }}
+                        {{ '☆' * (5 - review.Rating) }}
+
+                    </div>
+
+                    <strong>
+                        {{ review.Rating }}/5
+                    </strong>
+
+                    <p>{{ review.Comments or 'No written feedback.' }}</p>
+
+                    <small>
+                        {{ review.ReviewDate.strftime('%d %b %Y') }}
+                    </small>
+
+                </div>
+
+            {% else %}
+
+                <div class="review-section">
+
+                    <h4>Write a Review</h4>
+
+                    <form method="POST"
+                          action="{{ url_for(
+                              'review_management.submit_review',
+                              assignment_id=review.AssignmentID
+                          ) }}"
+                          class="project-form">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <label>Select Rating</label>
+
+                        <div class="rating-options">
+
+                            {% for number in range(1, 6) %}
+
+                            <label class="rating-option">
+
+                                <input type="radio"
+                                       name="rating"
+                                       value="{{ number }}"
+                                       required>
+
+                                {{ number }} ★
+
+                            </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <label>Written Feedback</label>
+
+                        <textarea name="comments"
+                                  maxlength="500"
+                                  placeholder="Describe your experience..."></textarea>
+
+                        <button type="submit"
+                                class="project-button">
+
+                            Submit Review
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endif %}
+
+            <div class="review-section">
+
+                <h4>Received Feedback</h4>
+
+                {% if review.ReceivedRating %}
+
+                    <div class="review-stars">
+
+                        {{ '★' * review.ReceivedRating }}
+                        {{ '☆' * (5 - review.ReceivedRating) }}
+
+                    </div>
+
+                    <strong>
+                        {{ review.ReceivedRating }}/5
+                    </strong>
+
+                    <p>
+                        {{ review.ReceivedComments or
+                           'No written feedback.' }}
+                    </p>
+
+                {% else %}
+
+                    <p>No feedback received yet.</p>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+            <div class="project-empty">
+
+                <h2>No completed assignments yet.</h2>
+
+                <p>
+                    You can submit reviews after completing a project.
+                </p>
+
+                <a class="project-button"
+                   href="{{ url_for(
+                       'assignment_management.assignments'
+                   ) }}">
+
+                    View Assignments
+
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

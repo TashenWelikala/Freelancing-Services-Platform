@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<style>
+
+    .proposal-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .proposal-person {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin: 20px 0;
+    }
+
+    .proposal-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #E3EBE4;
+        color: #203A32;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        font-weight: bold;
+    }
+
+    .proposal-person h4 {
+        margin: 0 0 5px;
+    }
+
+    .proposal-person p {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .proposal-letter {
+        background: #F5F4EC;
+        padding: 18px;
+        border-radius: 6px;
+        margin: 20px 0;
+    }
+
+    .proposal-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .proposal-reject {
+        padding: 14px 22px;
+        background: #FBE5E5;
+        color: #A33939;
+        border: 1px solid #E8BABA;
+        border-radius: 6px;
+        cursor: pointer;
+        font: inherit;
+    }
+
+    .proposal-reject:hover {
+        background: #F3CDCD;
+    }
+
+    @media (max-width: 800px) {
+
+        .proposal-grid {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+</style>
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            CLIENT WORKSPACE / 02
+        </span>
+
+        <h1>Received Proposals.</h1>
+
+        <p>
+            Review applications and find the right talent
+            for your projects.
+        </p>
+
+        <a class="project-secondary"
+           href="{{ url_for('auth.client_dashboard') }}">
+            Back to Dashboard
+        </a>
+
+    </header>
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="project-message">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <p>{{ proposals|length }} received proposals</p>
+
+    <div class="proposal-grid">
+
+        {% for proposal in proposals %}
+
+        <article class="project-card">
+
+            <span class="project-category">
+                PROPOSAL #{{ proposal.ProposalID }}
+            </span>
+
+            <h3>{{ proposal.ProjectTitle }}</h3>
+
+            <div class="proposal-person">
+
+                <div class="proposal-avatar">
+                    {{ proposal.FullName[0]|upper }}
+                </div>
+
+                <div>
+
+                    <h4>{{ proposal.FullName }}</h4>
+
+                    <p>{{ proposal.ProfileTitle }}</p>
+
+                </div>
+
+            </div>
+
+            <div class="project-meta">
+
+                <span>Project Budget</span>
+
+                <strong>
+                    LKR {{ "{:,.2f}".format(proposal.Budget) }}
+                </strong>
+
+                <span>Proposed Bid</span>
+
+                <strong>
+                    LKR {{ "{:,.2f}".format(proposal.BidAmount) }}
+                </strong>
+
+                <span>
+                    Delivery: {{ proposal.DeliveryDays }} days
+                </span>
+
+                <span>
+                    Submitted:
+                    {{ proposal.ProposalDate.strftime('%d %b %Y') }}
+                </span>
+
+            </div>
+
+            <div class="proposal-letter">
+
+                <strong>Cover Letter</strong>
+
+                <p>{{ proposal.CoverLetter }}</p>
+
+            </div>
+
+            {% if proposal.ProposalStatus == 'Accepted' %}
+
+                <span class="project-status"
+                      style="background:#E2F1E7;color:#28764D;">
+                    Accepted
+                </span>
+
+            {% elif proposal.ProposalStatus == 'Rejected' %}
+
+                <span class="project-status"
+                      style="background:#FBE5E5;color:#A33939;">
+                    Rejected
+                </span>
+
+            {% else %}
+
+                <span class="project-status"
+                      style="background:#F5E9CD;color:#82601B;">
+                    Pending
+                </span>
+
+            {% endif %}
+
+            {% if proposal.ProposalStatus == 'Pending'
+                  and proposal.ProjectStatus == 'Open' %}
+
+                <div class="proposal-actions">
+
+                    {% if proposal.CanAccept %}
+
+                    <form method="POST"
+                          action="{{ url_for(
+                              'client_proposals.update_proposal',
+                              project_id=proposal.ProjectID,
+                              proposal_id=proposal.ProposalID
+                          ) }}"
+                          onsubmit="return confirm('Accept this proposal and hire this freelancer? Other pending proposals will be rejected.');">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <input type="hidden"
+                               name="action"
+                               value="accept">
+
+                        <button class="project-button"
+                                type="submit">
+
+                            Accept & Hire
+
+                        </button>
+
+                    </form>
+
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{{ url_for(
+                              'client_proposals.update_proposal',
+                              project_id=proposal.ProjectID,
+                              proposal_id=proposal.ProposalID
+                          ) }}"
+                          onsubmit="return confirm('Reject this proposal?');">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <input type="hidden"
+                               name="action"
+                               value="reject">
+
+                        <button class="proposal-reject"
+                                type="submit">
+
+                            Reject
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endif %}
+
+        </article>
+
+        {% else %}
+
+            <div class="project-empty">
+
+                <h2>No proposals received yet.</h2>
+
+                <p>
+                    Freelancer applications will appear here.
+                </p>
+
+                <a class="project-button"
+                   href="{{ url_for(
+                       'project_management.client_projects'
+                   ) }}">
+                    View My Projects
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

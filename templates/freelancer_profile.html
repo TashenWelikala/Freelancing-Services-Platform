@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<style>
+
+    .profile-record {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 18px;
+        background: white;
+        border: 1px solid #C4D0C7;
+        border-radius: 6px;
+        margin-top: 12px;
+    }
+
+    .profile-record p {
+        color: #53665D;
+        font-size: 13px;
+        margin: 6px 0 0;
+    }
+
+    .remove-button {
+        background: #FBE5E5;
+        color: #A33939;
+        border: none;
+        border-radius: 5px;
+        padding: 10px 14px;
+        cursor: pointer;
+    }
+
+</style>
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            FREELANCER WORKSPACE / PROFILE
+        </span>
+
+        <h1>My Professional Profile.</h1>
+
+        <p>
+            Showcase your expertise, experience and services.
+        </p>
+
+        <a class="project-secondary"
+           href="{{ url_for('auth.freelancer_dashboard') }}">
+            Back to Dashboard
+        </a>
+
+    </header>
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="project-message">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <!-- PERSONAL INFORMATION -->
+
+    <section class="project-panel">
+
+        <h2>Personal Information.</h2>
+
+        <form method="POST" class="project-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <input type="hidden"
+                   name="action"
+                   value="save_profile">
+
+            <label>Full Name</label>
+
+            <input type="text"
+                   name="full_name"
+                   maxlength="100"
+                   value="{{ freelancer.FullName }}"
+                   required>
+
+            <label>Professional Title</label>
+
+            <input type="text"
+                   name="profile_title"
+                   maxlength="150"
+                   value="{{ freelancer.ProfileTitle }}"
+                   required>
+
+            <div class="project-form-grid">
+
+                <div>
+
+                    <label>Phone Number (Private)</label>
+
+                    <input type="tel"
+                           name="phone"
+                           maxlength="20"
+                           value="{{ freelancer.Phone or '' }}">
+
+                </div>
+
+                <div>
+
+                    <label>Hourly Rate (LKR)</label>
+
+                    <input type="number"
+                           name="hourly_rate"
+                           min="0"
+                           max="99999999.99"
+                           step="0.01"
+                           value="{{ freelancer.HourlyRate }}"
+                           required>
+
+                </div>
+
+            </div>
+
+            <label>Professional Biography</label>
+
+            <textarea name="bio"
+                      maxlength="1000"
+                      placeholder="Describe your professional background...">{{ freelancer.Bio or '' }}</textarea>
+
+            <button type="submit" class="project-button">
+                Save Profile
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- SKILLS MANAGEMENT -->
+
+    <section class="project-panel">
+
+        <h2>My AI Skills.</h2>
+
+        {% if skills %}
+
+        <form method="POST" class="project-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <input type="hidden"
+                   name="action"
+                   value="save_skill">
+
+            <label>Select Skill</label>
+
+            <select name="skill_id" required>
+
+                <option value="">Choose a skill</option>
+
+                {% for skill in skills %}
+
+                    <option value="{{ skill.SkillID }}">
+                        {{ skill.SkillName }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <label>Proficiency Level</label>
+
+            <select name="level" required>
+
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+                <option value="Expert">Expert</option>
+
+            </select>
+
+            <label>Years of Experience</label>
+
+            <input type="number"
+                   name="experience"
+                   min="0"
+                   max="80"
+                   step="1"
+                   required>
+
+            <button class="project-button" type="submit">
+                Add / Update Skill
+            </button>
+
+        </form>
+
+        {% else %}
+
+            <p>No skills have been configured by the administrator.</p>
+
+        {% endif %}
+
+        {% for skill in my_skills %}
+
+            <div class="profile-record">
+
+                <div>
+
+                    <strong>{{ skill.SkillName }}</strong>
+
+                    <p>
+                        {{ skill.ProficiencyLevel }}
+                        · {{ skill.YearsOfExperience }} years
+                    </p>
+
+                </div>
+
+                <form method="POST"
+                      onsubmit="return confirm('Remove this skill?');">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <input type="hidden"
+                           name="action"
+                           value="remove_skill">
+
+                    <input type="hidden"
+                           name="skill_id"
+                           value="{{ skill.SkillID }}">
+
+                    <button class="remove-button" type="submit">
+                        Remove
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% else %}
+
+            <p>You haven't added any skills yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+    <!-- SERVICES MANAGEMENT -->
+
+    <section class="project-panel">
+
+        <h2>My AI Services.</h2>
+
+        {% if services %}
+
+        <form method="POST" class="project-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <input type="hidden"
+                   name="action"
+                   value="save_service">
+
+            <label>Select Service</label>
+
+            <select name="service_id" required>
+
+                <option value="">Choose a service</option>
+
+                {% for service in services %}
+
+                    <option value="{{ service.ServiceID }}">
+                        {{ service.ServiceName }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <label>Service Rate (LKR)</label>
+
+            <input type="number"
+                   name="service_rate"
+                   min="0"
+                   max="99999999.99"
+                   step="0.01"
+                   required>
+
+            <label>Availability</label>
+
+            <select name="availability" required>
+
+                <option value="Available">Available</option>
+                <option value="Unavailable">Unavailable</option>
+
+            </select>
+
+            <button class="project-button" type="submit">
+                Add / Update Service
+            </button>
+
+        </form>
+
+        {% else %}
+
+            <p>No services have been configured by the administrator.</p>
+
+        {% endif %}
+
+        {% for service in my_services %}
+
+            <div class="profile-record">
+
+                <div>
+
+                    <strong>{{ service.ServiceName }}</strong>
+
+                    <p>
+                        LKR {{ "{:,.2f}".format(
+                            service.ServiceRate
+                        ) }}
+                        · {{ service.AvailabilityStatus }}
+                    </p>
+
+                </div>
+
+                <form method="POST"
+                      onsubmit="return confirm('Remove this service?');">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <input type="hidden"
+                           name="action"
+                           value="remove_service">
+
+                    <input type="hidden"
+                           name="service_id"
+                           value="{{ service.ServiceID }}">
+
+                    <button class="remove-button" type="submit">
+                        Remove
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% else %}
+
+            <p>You haven't added any services yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+{% endblock %}

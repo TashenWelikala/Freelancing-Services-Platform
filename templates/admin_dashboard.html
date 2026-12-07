@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='admin.css') }}">
+
+<div class="admin-layout">
+
+    {% include "admin_sidebar.html" %}
+
+    <main class="admin-main">
+
+        <div class="admin-header">
+
+            <div>
+
+                <span class="admin-eyebrow">
+                    PLATFORM MANAGEMENT / 01
+                </span>
+
+                <h1>Overview.</h1>
+
+                <p>
+                    Monitor and manage your freelancing platform.
+                </p>
+
+            </div>
+
+            <span class="admin-role">Administrator</span>
+
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <span>Total Users</span>
+                <h2>{{ stats.total_users }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Clients</span>
+                <h2>{{ stats.total_clients }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Freelancers</span>
+                <h2>{{ stats.total_freelancers }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Total Projects</span>
+                <h2>{{ stats.total_projects }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Pending Proposals</span>
+                <h2>{{ stats.pending_proposals }}</h2>
+            </div>
+
+            <div class="stat-card">
+
+                <span>Completed Payments (LKR)</span>
+
+                <h2>
+                    {{ "{:,.2f}".format(stats.total_revenue) }}
+                </h2>
+
+            </div>
+
+        </div>
+
+        <section class="admin-panel">
+
+            <h2>Platform Management</h2>
+
+            <p>Manage accounts and platform operations.</p>
+
+            <div class="quick-actions">
+
+                <a href="{{ url_for('admin_users.users') }}">
+                    Manage Users
+                </a>
+
+                <a href="{{ url_for('admin_profiles.profiles',
+                                    kind='clients') }}">
+                    Manage Clients
+                </a>
+
+                <a href="{{ url_for('admin_profiles.profiles',
+                                    kind='freelancers') }}">
+                    Manage Freelancers
+                </a>
+
+                <a href="{{ url_for('admin_catalog.catalog',
+                                    kind='skills') }}">
+                    Manage Skills
+                </a>
+
+                <a href="{{ url_for('admin_catalog.catalog',
+                                    kind='services') }}">
+                    Manage Services
+                </a>
+
+                <a href="{{ url_for('reports') }}">
+                    View Reports
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            CLIENT WORKSPACE
+        </span>
+
+        <h1>Your ideas. Our talent.</h1>
+
+        <p>
+            Create projects, discover AI professionals
+            and manage your work.
+        </p>
+
+    </header>
+
+    {% set cards = [
+        (
+            'Publish Project',
+            'Create and publish a new AI project.',
+            'Publish Project',
+            'project_management.client_projects'
+        ),
+        (
+            'Manage My Projects',
+            'View, edit and cancel your published projects.',
+            'Manage Projects',
+            'project_editing.manage_projects'
+        ),
+        (
+            'Received Proposals',
+            'Review applications, compare bids and hire talent.',
+            'View Proposals',
+            'client_proposals.received_proposals'
+        ),
+        (
+            'My Assignments',
+            'Monitor hired freelancers and project completion.',
+            'View Assignments',
+            'assignment_management.assignments'
+        ),
+        (
+            'My Payments',
+            'Record and track completed project payments.',
+            'View Payments',
+            'payment_management.payments'
+        ),
+        (
+            'Reviews & Ratings',
+            'Review freelancers and receive feedback.',
+            'View Reviews',
+            'review_management.reviews'
+        ),
+        (
+            'My Profile',
+            'Manage account information and project statistics.',
+            'Edit Profile',
+            'client_management.profile'
+        ),
+        (
+            'Discover Freelancers',
+            'Find professionals with specialized AI skills.',
+            'Browse Freelancers',
+            'freelancers'
+        ),
+        (
+            'Explore Projects',
+            'Discover opportunities across the platform.',
+            'Browse Projects',
+            'projects'
+        ),
+        (
+            'Explore Services',
+            'Discover professional AI service offerings.',
+            'Browse Services',
+            'services'
+        )
+    ] %}
+
+    <div class="project-grid">
+
+        {% for title, description, button, endpoint in cards %}
+
+            <article class="project-card">
+
+                <span class="project-category">
+                    {{ "%02d"|format(loop.index) }} / WORKSPACE
+                </span>
+
+                <h2>{{ title }}</h2>
+
+                <p>{{ description }}</p>
+
+                <a class="project-button"
+                   href="{{ url_for(endpoint) }}">
+
+                    {{ button }}
+
+                </a>
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('auth.logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button class="project-secondary"
+                type="submit">
+
+            Sign Out
+
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

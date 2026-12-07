@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='admin.css') }}">
+
+<style>
+    .profile-tabs {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .profile-tabs a {
+        padding: 12px 24px;
+        border: 1px solid #C4D0C7;
+        border-radius: 6px;
+        text-decoration: none;
+        color: #203A32;
+    }
+
+    .profile-tabs a.active {
+        background: #203A32;
+        color: white;
+    }
+
+    .profile-search {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .profile-search input {
+        flex: 1;
+        min-width: 0;
+        padding: 13px;
+        border: 1px solid #C4D0C7;
+        border-radius: 6px;
+        font: inherit;
+    }
+
+    .profile-search button {
+        background: #203A32;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .profile-table-wrapper {
+        overflow-x: auto;
+        background: white;
+        border: 1px solid #C4D0C7;
+        border-radius: 8px;
+    }
+
+    .profile-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .profile-table th {
+        background: #E3EBE4;
+        padding: 16px;
+        font-size: 12px;
+        text-align: left;
+    }
+
+    .profile-table td {
+        padding: 16px;
+        border-bottom: 1px solid #E3EBE4;
+        font-size: 14px;
+    }
+
+    .profile-active {
+        color: #28764D;
+        background: #E2F1E7;
+        padding: 6px 10px;
+        border-radius: 5px;
+    }
+
+    .profile-inactive {
+        color: #A33939;
+        background: #FBE5E5;
+        padding: 6px 10px;
+        border-radius: 5px;
+    }
+
+    .profile-action {
+        display: inline-block;
+        background: #E3EBE4;
+        color: #203A32;
+        text-decoration: none;
+        padding: 8px 12px;
+        border-radius: 5px;
+        white-space: nowrap;
+    }
+
+    .profile-empty {
+        padding: 40px !important;
+        text-align: center;
+        color: #53665D;
+    }
+</style>
+
+<div class="admin-layout">
+
+    {% include "admin_sidebar.html" %}
+
+    <main class="admin-main">
+
+        <div class="admin-header">
+
+            <div>
+
+                <span class="admin-eyebrow">
+                    PLATFORM MANAGEMENT / 04
+                </span>
+
+                <h1>
+                    {{ 'Clients' if kind == 'clients'
+                       else 'Freelancers' }}.
+                </h1>
+
+                <p>View and manage registered profiles.</p>
+
+            </div>
+
+            <span class="admin-role">
+                Administrator
+            </span>
+
+        </div>
+
+        <div class="profile-tabs">
+
+            <a href="{{ url_for('admin_profiles.profiles',
+                                kind='clients') }}"
+               class="{{ 'active' if kind == 'clients' else '' }}">
+                Clients
+            </a>
+
+            <a href="{{ url_for('admin_profiles.profiles',
+                                kind='freelancers') }}"
+               class="{{ 'active' if kind == 'freelancers' else '' }}">
+                Freelancers
+            </a>
+
+        </div>
+
+        <form method="GET"
+              action="{{ url_for('admin_profiles.profiles',
+                                  kind=kind) }}"
+              class="profile-search">
+
+            <input type="search"
+                   name="search"
+                   value="{{ search }}"
+                   placeholder="Search by name or email...">
+
+            <button type="submit">Search</button>
+
+        </form>
+
+        <div class="profile-table-wrapper">
+
+            <table class="profile-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+
+                        {% if kind == 'clients' %}
+
+                            <th>Client Type</th>
+
+                        {% else %}
+
+                            <th>Professional Title</th>
+                            <th>Hourly Rate</th>
+
+                        {% endif %}
+
+                        <th>Status</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for profile in profiles %}
+
+                    <tr>
+
+                        <td>{{ profile.ProfileID }}</td>
+
+                        <td>{{ profile.ProfileName }}</td>
+
+                        <td>{{ profile.Email }}</td>
+
+                        <td>{{ profile.Phone or '—' }}</td>
+
+                        {% if kind == 'clients' %}
+
+                            <td>{{ profile.ClientType }}</td>
+
+                        {% else %}
+
+                            <td>{{ profile.ProfileTitle }}</td>
+
+                            <td>
+                                LKR {{ "{:,.2f}".format(
+                                    profile.HourlyRate
+                                ) }}
+                            </td>
+
+                        {% endif %}
+
+                        <td>
+
+                            {% if profile.IsActive %}
+
+                                <span class="profile-active">
+                                    Active
+                                </span>
+
+                            {% else %}
+
+                                <span class="profile-inactive">
+                                    Inactive
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <a class="profile-action"
+                               href="{{ url_for(
+                                   'admin_users.users',
+                                   search=profile.Email
+                               ) }}">
+
+                                Manage Account
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="{{ 7 if kind == 'clients' else 8 }}"
+                            class="profile-empty">
+
+                            No matching profiles found.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

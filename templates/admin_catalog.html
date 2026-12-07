@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='admin.css') }}">
+
+<style>
+    .catalog-tabs {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .catalog-tabs a {
+        padding: 12px 24px;
+        border: 1px solid #C4D0C7;
+        border-radius: 6px;
+        text-decoration: none;
+        color: #203A32;
+    }
+
+    .catalog-tabs a.active {
+        background: #203A32;
+        color: white;
+    }
+
+    .catalog-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .catalog-form input,
+    .catalog-form textarea,
+    .catalog-search input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px;
+        border: 1px solid #C4D0C7;
+        border-radius: 6px;
+        font: inherit;
+    }
+
+    .catalog-form textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .catalog-button {
+        background: #203A32;
+        color: white;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .catalog-search {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .catalog-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .catalog-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .catalog-table th {
+        background: #E3EBE4;
+        text-align: left;
+        padding: 15px;
+    }
+
+    .catalog-table td {
+        padding: 15px;
+        border-bottom: 1px solid #E3EBE4;
+        overflow-wrap: anywhere;
+    }
+
+    .catalog-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .catalog-edit {
+        color: #203A32;
+        padding: 8px 12px;
+        background: #E3EBE4;
+        border-radius: 5px;
+        text-decoration: none;
+    }
+
+    .catalog-delete {
+        color: #A33939;
+        background: #FBE5E5;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .catalog-message {
+        padding: 15px;
+        margin-bottom: 20px;
+        background: #E3EBE4;
+        border-radius: 6px;
+    }
+
+    .catalog-empty {
+        text-align: center;
+        color: #53665D;
+        padding: 40px !important;
+    }
+</style>
+
+<div class="admin-layout">
+
+    {% include "admin_sidebar.html" %}
+
+    <main class="admin-main">
+
+        <div class="admin-header">
+
+            <div>
+                <span class="admin-eyebrow">
+                    PLATFORM MANAGEMENT / 03
+                </span>
+
+                <h1>Skills & Services.</h1>
+
+                <p>
+                    Manage the platform's AI categories.
+                </p>
+            </div>
+
+            <span class="admin-role">Administrator</span>
+
+        </div>
+
+        <div class="catalog-tabs">
+
+            <a href="{{ url_for('admin_catalog.catalog',
+                                kind='skills') }}"
+               class="{{ 'active' if kind == 'skills' else '' }}">
+                AI Skills
+            </a>
+
+            <a href="{{ url_for('admin_catalog.catalog',
+                                kind='services') }}"
+               class="{{ 'active' if kind == 'services' else '' }}">
+                AI Services
+            </a>
+
+        </div>
+
+        {% for message in get_flashed_messages() %}
+
+            <div class="catalog-message">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+        <section class="admin-panel">
+
+            <h2>
+                {{ 'Edit' if edit_item else 'Add' }}
+                {{ 'Skill' if kind == 'skills' else 'Service' }}
+            </h2>
+
+            <form method="POST"
+                  action="{{ url_for('admin_catalog.catalog',
+                                      kind=kind) }}"
+                  class="catalog-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <input type="hidden"
+                       name="action"
+                       value="{{ 'update' if edit_item else 'create' }}">
+
+                {% if edit_item %}
+
+                <input type="hidden"
+                       name="item_id"
+                       value="{{ edit_item.ItemID }}">
+
+                {% endif %}
+
+                <label>Name</label>
+
+                <input type="text"
+                       name="name"
+                       maxlength="100"
+                       value="{{ edit_item.ItemName if edit_item else '' }}"
+                       required>
+
+                <label>Description</label>
+
+                <textarea name="description"
+                          maxlength="500">{{ (edit_item.Description or '') if edit_item else '' }}</textarea>
+
+                <button type="submit" class="catalog-button">
+
+                    {{ 'Save Changes' if edit_item else 'Add Record' }}
+
+                </button>
+
+                {% if edit_item %}
+
+                    <a href="{{ url_for('admin_catalog.catalog',
+                                        kind=kind) }}">
+                        Cancel Editing
+                    </a>
+
+                {% endif %}
+
+            </form>
+
+        </section>
+
+        <section class="admin-panel">
+
+            <h2>Manage {{ title }}</h2>
+
+            <form method="GET"
+                  action="{{ url_for('admin_catalog.catalog',
+                                      kind=kind) }}"
+                  class="catalog-search">
+
+                <input type="search"
+                       name="search"
+                       value="{{ search }}"
+                       placeholder="Search by name...">
+
+                <button class="catalog-button" type="submit">
+                    Search
+                </button>
+
+            </form>
+
+            <div class="catalog-table-wrapper">
+
+                <table class="catalog-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in records %}
+
+                        <tr>
+
+                            <td>{{ item.ItemID }}</td>
+                            <td>{{ item.ItemName }}</td>
+                            <td>{{ item.Description or '—' }}</td>
+
+                            <td>
+
+                                <div class="catalog-actions">
+
+                                    <a class="catalog-edit"
+                                       href="{{ url_for(
+                                           'admin_catalog.catalog',
+                                           kind=kind,
+                                           edit=item.ItemID
+                                       ) }}">
+                                        Edit
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{{ url_for(
+                                              'admin_catalog.catalog',
+                                              kind=kind
+                                          ) }}"
+                                          onsubmit="return confirm('Delete this record?');">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <input type="hidden"
+                                               name="action"
+                                               value="delete">
+
+                                        <input type="hidden"
+                                               name="item_id"
+                                               value="{{ item.ItemID }}">
+
+                                        <button type="submit"
+                                                class="catalog-delete">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="catalog-empty">
+                                No matching records found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

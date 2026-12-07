@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<style>
+
+    .payment-summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .payment-stat {
+        background: #F5F4EC;
+        padding: 28px;
+        border: 1px solid #C4D0C7;
+        border-radius: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .payment-stat span {
+        font-size: 13px;
+        color: #53665D;
+    }
+
+    .payment-stat h2 {
+        margin: 12px 0 0;
+        font-size: 30px;
+    }
+
+    .payment-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .payment-details {
+        background: #F5F4EC;
+        padding: 18px;
+        border-radius: 6px;
+        margin: 20px 0;
+    }
+
+    .payment-detail {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #D2DCD3;
+        font-size: 14px;
+    }
+
+    .payment-detail:last-child {
+        border-bottom: none;
+    }
+
+    .payment-notice {
+        padding: 15px;
+        margin-bottom: 25px;
+        background: #E3EBE4;
+        border-radius: 6px;
+        font-size: 13px;
+        color: #203A32;
+    }
+
+    @media (max-width: 800px) {
+
+        .payment-grid,
+        .payment-summary {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+</style>
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            {{ role|upper }} WORKSPACE / PAYMENTS
+        </span>
+
+        <h1>
+            {{ 'My Payments.' if role == 'Client'
+               else 'My Earnings.' }}
+        </h1>
+
+        <p>
+            Manage and track your project transactions.
+        </p>
+
+        <a class="project-secondary"
+           href="{{ url_for(
+               'auth.client_dashboard'
+               if role == 'Client'
+               else 'auth.freelancer_dashboard'
+           ) }}">
+            Back to Dashboard
+        </a>
+
+    </header>
+
+    <div class="payment-notice">
+
+        Demonstration payment system.
+        No real money is transferred through this platform.
+
+    </div>
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="project-message">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <div class="payment-summary">
+
+        <div class="payment-stat">
+
+            <span>
+                {{ 'Recorded Payments' if role == 'Client'
+                   else 'Recorded Earnings' }}
+            </span>
+
+            <h2>
+                LKR {{ "{:,.2f}".format(total_paid) }}
+            </h2>
+
+        </div>
+
+        <div class="payment-stat">
+
+            <span>Unrecorded Payments</span>
+
+            <h2>
+                LKR {{ "{:,.2f}".format(total_unpaid) }}
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="payment-grid">
+
+        {% for payment in payments %}
+
+        <article class="project-card">
+
+            <span class="project-category">
+                ASSIGNMENT #{{ payment.AssignmentID }}
+            </span>
+
+            <h3>{{ payment.ProjectTitle }}</h3>
+
+            {% if payment.PaymentStatus == 'Completed' %}
+
+                <span class="project-status"
+                      style="background:#E2F1E7;color:#28764D;">
+
+                    Payment Recorded
+
+                </span>
+
+            {% elif payment.PaymentID %}
+
+                <span class="project-status">
+                    {{ payment.PaymentStatus }}
+                </span>
+
+            {% else %}
+
+                <span class="project-status"
+                      style="background:#F5E9CD;color:#82601B;">
+
+                    Awaiting Payment Record
+
+                </span>
+
+            {% endif %}
+
+            <div class="payment-details">
+
+                <div class="payment-detail">
+
+                    <span>Client</span>
+
+                    <strong>{{ payment.ClientName }}</strong>
+
+                </div>
+
+                <div class="payment-detail">
+
+                    <span>Freelancer</span>
+
+                    <strong>
+                        {{ payment.FreelancerName }}
+                    </strong>
+
+                </div>
+
+                <div class="payment-detail">
+
+                    <span>Agreed Amount</span>
+
+                    <strong>
+                        LKR {{ "{:,.2f}".format(
+                            payment.BidAmount
+                        ) }}
+                    </strong>
+
+                </div>
+
+                {% if payment.PaymentID %}
+
+                    <div class="payment-detail">
+
+                        <span>Payment ID</span>
+
+                        <strong>
+                            #{{ payment.PaymentID }}
+                        </strong>
+
+                    </div>
+
+                    <div class="payment-detail">
+
+                        <span>Recorded Amount</span>
+
+                        <strong>
+                            LKR {{ "{:,.2f}".format(
+                                payment.Amount
+                            ) }}
+                        </strong>
+
+                    </div>
+
+                    <div class="payment-detail">
+
+                        <span>Payment Method</span>
+
+                        <strong>
+                            {{ payment.PaymentMethod }}
+                        </strong>
+
+                    </div>
+
+                    <div class="payment-detail">
+
+                        <span>Payment Date</span>
+
+                        <strong>
+                            {{ payment.PaymentDate.strftime(
+                                '%d %b %Y'
+                            ) }}
+                        </strong>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            {% if not payment.PaymentID
+                  and role == 'Client' %}
+
+                <form method="POST"
+                      action="{{ url_for(
+                          'payment_management.record_payment',
+                          assignment_id=payment.AssignmentID
+                      ) }}"
+                      class="project-form"
+                      onsubmit="return confirm('Record this demonstration payment? No real money will be transferred.');">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <label>Payment Method</label>
+
+                    <select name="payment_method" required>
+
+                        <option value="">
+                            Select payment method
+                        </option>
+
+                        {% for method in payment_methods %}
+
+                            <option value="{{ method }}">
+                                {{ method }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <button type="submit"
+                            class="project-button">
+
+                        Record Payment
+
+                    </button>
+
+                </form>
+
+            {% elif not payment.PaymentID %}
+
+                <p>Waiting for the client to record payment.</p>
+
+            {% endif %}
+
+        </article>
+
+        {% else %}
+
+            <div class="project-empty">
+
+                <h2>No payment records yet.</h2>
+
+                <p>
+                    Completed projects will appear here.
+                </p>
+
+                <a class="project-button"
+                   href="{{ url_for(
+                       'assignment_management.assignments'
+                   ) }}">
+                    View Assignments
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

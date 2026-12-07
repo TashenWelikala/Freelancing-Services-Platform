@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            CLIENT WORKSPACE / 01
+        </span>
+
+        <h1>My Projects.</h1>
+
+        <p>Turn your ideas into intelligent solutions.</p>
+
+        <a class="project-secondary"
+           href="{{ url_for('auth.client_dashboard') }}">
+            Back to Dashboard
+        </a>
+
+    </header>
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="project-message">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <section class="project-panel">
+
+        <h2>Post a new project.</h2>
+
+        {% if services and skills %}
+
+        <form method="POST"
+              action="{{ url_for(
+                  'project_management.client_projects'
+              ) }}"
+              class="project-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <label>Project Title</label>
+
+            <input type="text"
+                   name="title"
+                   maxlength="150"
+                   placeholder="Enter your project title"
+                   required>
+
+            <label>Project Description</label>
+
+            <textarea name="description"
+                      maxlength="2000"
+                      placeholder="Describe your project requirements..."
+                      required></textarea>
+
+            <label>AI Service</label>
+
+            <select name="service_id" required>
+
+                <option value="">Select a service</option>
+
+                {% for service in services %}
+
+                    <option value="{{ service.ServiceID }}">
+                        {{ service.ServiceName }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <div class="project-form-grid">
+
+                <div>
+
+                    <label>Budget (LKR)</label>
+
+                    <input type="number"
+                           name="budget"
+                           min="0.01"
+                           max="9999999999.99"
+                           step="0.01"
+                           required>
+
+                </div>
+
+                <div>
+
+                    <label>Deadline</label>
+
+                    <input type="date"
+                           name="deadline"
+                           min="{{ today }}"
+                           required>
+
+                </div>
+
+            </div>
+
+            <label>Required AI Skills</label>
+
+            <div class="skill-options">
+
+                {% for skill in skills %}
+
+                    <label class="skill-option">
+
+                        <input type="checkbox"
+                               name="skill_ids"
+                               value="{{ skill.SkillID }}">
+
+                        {{ skill.SkillName }}
+
+                    </label>
+
+                {% endfor %}
+
+            </div>
+
+            <label>Required Proficiency Level</label>
+
+            <select name="required_level" required>
+
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+                <option value="Expert">Expert</option>
+
+            </select>
+
+            <button class="project-button" type="submit">
+                Publish Project
+            </button>
+
+        </form>
+
+        {% else %}
+
+            <div class="project-empty">
+
+                No AI skills or services are available yet.
+                Please contact the administrator.
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <section class="project-panel">
+
+        <h2>Your posted projects.</h2>
+
+        <div class="project-grid">
+
+            {% for project in projects %}
+
+                <article class="project-card">
+
+                    <span class="project-category">
+                        {{ project.ServiceName }}
+                    </span>
+
+                    <h3>{{ project.ProjectTitle }}</h3>
+
+                    <p>{{ project.Description }}</p>
+
+                    <div class="project-meta">
+
+                        <strong>
+                            LKR {{ "{:,.2f}".format(project.Budget) }}
+                        </strong>
+
+                        <span>
+                            {{ project.Deadline.strftime('%d %b %Y') }}
+                        </span>
+
+                    </div>
+
+                    <span class="project-status">
+                        {{ project.Status }}
+                    </span>
+
+                </article>
+
+            {% else %}
+
+                <div class="project-empty">
+
+                    You haven't published any projects yet.
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

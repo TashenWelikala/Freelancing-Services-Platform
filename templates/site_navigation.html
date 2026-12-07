@@ -1,0 +1,125 @@
+{% set role = session.get('role') %}
+{% set endpoint = request.endpoint %}
+
+<header class="site-navigation">
+
+    <div class="site-navigation-inner">
+
+        <a class="site-brand"
+           href="{{ url_for('home') }}">
+
+            Intelligence<span>.</span>
+
+        </a>
+
+        <nav class="site-public-links"
+             aria-label="Main navigation">
+
+            {% for label, route in [
+                ('Home', 'home'),
+                ('Projects', 'projects'),
+                ('Freelancers', 'freelancers'),
+                ('Services', 'services')
+            ] %}
+
+                <a href="{{ url_for(route) }}"
+                   class="{{ 'nav-active' if endpoint == route else '' }}"
+                   {% if endpoint == route %}
+                       aria-current="page"
+                   {% endif %}>
+
+                    {{ label }}
+
+                </a>
+
+            {% endfor %}
+
+        </nav>
+
+        <div class="site-account-links">
+
+            {% if role == 'Client' %}
+
+                <a class="site-profile-link"
+                   href="{{ url_for('client_management.profile') }}">
+
+                    My Profile
+
+                </a>
+
+                <a class="site-nav-button"
+                   href="{{ url_for('auth.client_dashboard') }}">
+
+                    Dashboard
+
+                </a>
+
+            {% elif role == 'Freelancer' %}
+
+                <a class="site-profile-link"
+                   href="{{ url_for('freelancer_management.profile') }}">
+
+                    My Profile
+
+                </a>
+
+                <a class="site-nav-button"
+                   href="{{ url_for('auth.freelancer_dashboard') }}">
+
+                    Dashboard
+
+                </a>
+
+            {% elif role == 'Admin' %}
+
+                <a class="site-nav-button"
+                   href="{{ url_for('auth.admin_dashboard') }}">
+
+                    Admin Panel
+
+                </a>
+
+            {% else %}
+
+                <a class="site-profile-link"
+                   href="{{ url_for('auth.login') }}">
+
+                    Sign In
+
+                </a>
+
+                <a class="site-nav-button"
+                   href="{{ url_for('auth.register') }}">
+
+                    Get Started
+
+                </a>
+
+            {% endif %}
+
+            {% if role in ['Client', 'Freelancer', 'Admin'] %}
+
+                <form method="POST"
+                      class="site-logout-form"
+                      action="{{ url_for('auth.logout') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="site-logout-button">
+
+                        Sign Out
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</header>

@@ -1,0 +1,106 @@
+{% set endpoint = request.endpoint %}
+{% set arguments = request.view_args or {} %}
+{% set kind = arguments.get('kind', request.args.get('kind')) %}
+
+<aside class="admin-sidebar">
+
+    <div class="admin-brand">
+
+        <h2>Intelligence.</h2>
+
+        <p>ADMIN WORKSPACE</p>
+
+    </div>
+
+    <span class="menu-label">MANAGEMENT</span>
+
+    <nav class="admin-nav"
+         aria-label="Administrator navigation">
+
+        <a href="{{ url_for('auth.admin_dashboard') }}"
+           class="{{ 'active' if endpoint == 'auth.admin_dashboard' else '' }}">
+
+            Overview
+
+        </a>
+
+        <a href="{{ url_for('admin_users.users') }}"
+           class="{{ 'active' if request.blueprint == 'admin_users' else '' }}">
+
+            User Management
+
+        </a>
+
+        <a href="{{ url_for('admin_profiles.profiles', kind='clients') }}"
+           class="{{ 'active' if request.blueprint == 'admin_profiles' and kind == 'clients' else '' }}">
+
+            Clients
+
+        </a>
+
+        <a href="{{ url_for('admin_profiles.profiles', kind='freelancers') }}"
+           class="{{ 'active' if request.blueprint == 'admin_profiles' and kind == 'freelancers' else '' }}">
+
+            Freelancers
+
+        </a>
+
+        <a href="{{ url_for('admin_catalog.catalog', kind='skills') }}"
+           class="{{ 'active' if request.blueprint == 'admin_catalog' and kind == 'skills' else '' }}">
+
+            Skills
+
+        </a>
+
+        <a href="{{ url_for('admin_catalog.catalog', kind='services') }}"
+           class="{{ 'active' if request.blueprint == 'admin_catalog' and kind == 'services' else '' }}">
+
+            Services
+
+        </a>
+
+        <a href="{{ url_for('admin_projects') }}"
+           class="{{ 'active' if endpoint == 'admin_projects' else '' }}">
+
+            Project Management
+
+        </a>
+
+        <a href="{{ url_for('reports') }}"
+           class="{{ 'active' if endpoint == 'reports' else '' }}">
+
+            Reports & Analytics
+
+        </a>
+
+    </nav>
+
+    <span class="menu-label">PLATFORM</span>
+
+    <nav class="admin-nav">
+
+        <a href="{{ url_for('home') }}">
+
+            View Website
+
+        </a>
+
+    </nav>
+
+    <form method="POST"
+          action="{{ url_for('auth.logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit"
+                class="admin-logout">
+
+            Sign Out
+
+        </button>
+
+    </form>
+
+</aside>

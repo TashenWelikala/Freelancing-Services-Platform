@@ -1,0 +1,627 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='admin.css') }}">
+
+<style>
+
+    .management-table-wrapper {
+        overflow-x: auto;
+        margin-top: 20px;
+    }
+
+    .management-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .management-table th {
+        padding: 15px;
+        background: #E3EBE4;
+        color: #203A32;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .management-table td {
+        padding: 15px;
+        border-bottom: 1px solid #D2DCD3;
+        vertical-align: top;
+    }
+
+    .management-table tr:hover td {
+        background: #F5F4EC;
+    }
+
+    .management-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 25px 0;
+    }
+
+    .management-filters input,
+    .management-filters select {
+        padding: 13px;
+        border: 1px solid #C4D0C7;
+        border-radius: 6px;
+        background: white;
+        font: inherit;
+    }
+
+    .management-filters input {
+        flex: 1;
+        min-width: 180px;
+    }
+
+    .management-button {
+        display: inline-block;
+        padding: 11px 17px;
+        background: #203A32;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .management-status {
+        display: inline-block;
+        background: #E3EBE4;
+        color: #203A32;
+        border-radius: 5px;
+        padding: 6px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-completed,
+    .status-accepted {
+        background: #D8E8D9;
+        color: #285638;
+    }
+
+    .status-cancelled,
+    .status-rejected {
+        background: #F1DDDA;
+        color: #8A433B;
+    }
+
+    .status-pending,
+    .status-assigned,
+    .status-in-progress {
+        background: #F1E9D4;
+        color: #826A2E;
+    }
+
+    .management-detail {
+        scroll-margin-top: 100px;
+    }
+
+    .management-detail-header {
+        padding: 25px;
+        border-radius: 8px;
+        background: #203A32;
+        color: #F5F4EC;
+        margin-bottom: 25px;
+    }
+
+    .management-detail-header h2 {
+        color: white;
+        margin: 12px 0;
+    }
+
+    .management-detail-header p {
+        line-height: 1.7;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+    }
+
+    .detail-item {
+        background: #F5F4EC;
+        padding: 20px;
+        border-radius: 6px;
+    }
+
+    .detail-item small {
+        display: block;
+        color: #53665D;
+        margin-bottom: 10px;
+    }
+
+    .detail-item strong {
+        color: #203A32;
+    }
+
+    .proposal-card {
+        border: 1px solid #D2DCD3;
+        padding: 24px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+
+    .proposal-card p {
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .management-empty {
+        text-align: center;
+        padding: 30px !important;
+        color: #53665D;
+    }
+
+    @media (max-width: 700px) {
+
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .management-filters {
+            flex-direction: column;
+        }
+
+    }
+
+</style>
+
+<div class="admin-layout">
+
+    {% include "admin_sidebar.html" %}
+
+    <main class="admin-main">
+
+        <!-- PAGE HEADER -->
+
+        <header class="admin-header">
+
+            <div>
+
+                <span class="admin-eyebrow">
+                    PLATFORM MANAGEMENT / PROJECTS
+                </span>
+
+                <h1>Project Management.</h1>
+
+                <p>
+                    Monitor projects, proposals,
+                    assignments and transactions.
+                </p>
+
+            </div>
+
+            <span class="admin-role">
+                Administrator
+            </span>
+
+        </header>
+
+        <!-- SUMMARY STATISTICS -->
+
+        <div class="stats-grid">
+
+            {% for label, value in [
+                ('Total Projects', summary.TotalProjects),
+                ('Open Projects', summary.OpenProjects),
+                ('Active Projects', summary.ActiveProjects),
+                ('Completed Projects', summary.CompletedProjects),
+                ('Cancelled Projects', summary.CancelledProjects)
+            ] %}
+
+                <div class="stat-card">
+
+                    <span>{{ label }}</span>
+                    <h2>{{ value }}</h2>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- PROJECT DIRECTORY -->
+
+        <section class="admin-panel">
+
+            <h2>All Platform Projects</h2>
+
+            <form method="GET"
+                  action="{{ url_for('admin_projects') }}"
+                  class="management-filters">
+
+                <input type="search"
+                       name="search"
+                       value="{{ search }}"
+                       placeholder="Search projects, clients or services...">
+
+                <select name="status">
+
+                    <option value="">All Statuses</option>
+
+                    {% for item in statuses %}
+
+                        <option value="{{ item }}"
+                            {% if status == item %}
+                                selected
+                            {% endif %}>
+
+                            {{ item }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit"
+                        class="management-button">
+                    Filter Projects
+                </button>
+
+                <a class="management-button"
+                   href="{{ url_for('admin_projects') }}">
+                    Clear
+                </a>
+
+            </form>
+
+            <p>{{ projects|length }} matching projects</p>
+
+            <div class="management-table-wrapper">
+
+                <table class="management-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Project</th>
+                            <th>Client</th>
+                            <th>Service</th>
+                            <th>Budget (LKR)</th>
+                            <th>Deadline</th>
+                            <th>Proposals</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for project in projects %}
+
+                            <tr>
+
+                                <td>
+                                    #{{ project.ProjectID }}
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        {{ project.ProjectTitle }}
+                                    </strong>
+                                </td>
+
+                                <td>{{ project.ClientName }}</td>
+
+                                <td>{{ project.ServiceName }}</td>
+
+                                <td>
+                                    {{ "{:,.2f}".format(project.Budget) }}
+                                </td>
+
+                                <td>
+                                    {{ project.Deadline.strftime(
+                                        '%d %b %Y'
+                                    ) }}
+                                </td>
+
+                                <td>
+                                    {{ project.TotalProposals }}
+                                </td>
+
+                                <td>
+
+                                    <span class="management-status status-{{ project.Status|lower|replace(' ', '-') }}">
+
+                                        {{ project.Status }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <a class="management-button"
+                                       href="{{ url_for(
+                                           'admin_projects',
+                                           project_id=project.ProjectID,
+                                           search=search,
+                                           status=status
+                                       ) }}#project-details">
+
+                                        View Details
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="9"
+                                    class="management-empty">
+
+                                    No matching projects found.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- SELECTED PROJECT DETAILS -->
+
+        {% if selected_project %}
+
+            <section class="admin-panel management-detail"
+                     id="project-details">
+
+                <div class="management-detail-header">
+
+                    <small>
+                        PROJECT #{{ selected_project.ProjectID }}
+                    </small>
+
+                    <h2>
+                        {{ selected_project.ProjectTitle }}
+                    </h2>
+
+                    <p>
+                        {{ selected_project.Description }}
+                    </p>
+
+                </div>
+
+                <div class="detail-grid">
+
+                    {% for label, value in [
+
+                        ('Client', selected_project.ClientName),
+
+                        ('Service', selected_project.ServiceName),
+
+                        ('Budget', 'LKR ' ~
+                            "{:,.2f}".format(selected_project.Budget)),
+
+                        ('Status', selected_project.Status),
+
+                        ('Deadline', selected_project.Deadline.strftime(
+                            '%d %b %Y')),
+
+                        ('Required Skills',
+                            selected_project.RequiredSkills or 'None'),
+
+                        ('Total Proposals',
+                            selected_project.TotalProposals),
+
+                        ('Pending Proposals',
+                            selected_project.PendingProposals),
+
+                        ('Accepted Proposals',
+                            selected_project.AcceptedProposals)
+
+                    ] %}
+
+                        <div class="detail-item">
+
+                            <small>{{ label }}</small>
+
+                            <strong>{{ value }}</strong>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <h2>Submitted Proposals</h2>
+
+                {% for proposal in proposals %}
+
+                    <article class="proposal-card">
+
+                        <span class="management-status status-{{ proposal.ProposalStatus|lower }}">
+
+                            {{ proposal.ProposalStatus }}
+
+                        </span>
+
+                        <h3>{{ proposal.FreelancerName }}</h3>
+
+                        <p>{{ proposal.ProfileTitle }}</p>
+
+                        <div class="detail-grid">
+
+                            <div class="detail-item">
+
+                                <small>Bid Amount</small>
+
+                                <strong>
+                                    LKR {{ "{:,.2f}".format(
+                                        proposal.BidAmount
+                                    ) }}
+                                </strong>
+
+                            </div>
+
+                            <div class="detail-item">
+
+                                <small>Delivery Duration</small>
+
+                                <strong>
+                                    {{ proposal.DeliveryDays }} days
+                                </strong>
+
+                            </div>
+
+                            <div class="detail-item">
+
+                                <small>Proposal Date</small>
+
+                                <strong>
+                                    {{ proposal.ProposalDate.strftime(
+                                        '%d %b %Y'
+                                    ) }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <h4>Cover Letter</h4>
+
+                        <p>
+                            {{ proposal.CoverLetter or
+                               'No cover letter provided.' }}
+                        </p>
+
+                        {% if proposal.AssignmentID %}
+
+                            <hr>
+
+                            <h4>
+                                Assignment #{{ proposal.AssignmentID }}
+                            </h4>
+
+                            <div class="detail-grid">
+
+                                <div class="detail-item">
+
+                                    <small>Assignment Status</small>
+
+                                    <strong>
+                                        {{ proposal.AssignmentStatus }}
+                                    </strong>
+
+                                </div>
+
+                                <div class="detail-item">
+
+                                    <small>Start Date</small>
+
+                                    <strong>
+                                        {{ proposal.StartDate.strftime(
+                                            '%d %b %Y'
+                                        ) }}
+                                    </strong>
+
+                                </div>
+
+                                <div class="detail-item">
+
+                                    <small>Completion Date</small>
+
+                                    <strong>
+
+                                        {% if proposal.EndDate %}
+
+                                            {{ proposal.EndDate.strftime(
+                                                '%d %b %Y'
+                                            ) }}
+
+                                        {% else %}
+
+                                            Not recorded
+
+                                        {% endif %}
+
+                                    </strong>
+
+                                </div>
+
+                                <div class="detail-item">
+
+                                    <small>Recorded Payments</small>
+
+                                    <strong>
+                                        LKR {{ "{:,.2f}".format(
+                                            proposal.TotalPaid
+                                        ) }}
+                                    </strong>
+
+                                </div>
+
+                                <div class="detail-item">
+
+                                    <small>Payment Status</small>
+
+                                    <strong>
+
+                                        {% if proposal.PaymentCount == 0 %}
+
+                                            No completed payment
+
+                                        {% elif proposal.TotalPaid
+                                                >= proposal.BidAmount %}
+
+                                            Paid
+
+                                        {% else %}
+
+                                            Incomplete payment
+
+                                        {% endif %}
+
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    </article>
+
+                {% else %}
+
+                    <p class="management-empty">
+
+                        No proposals have been submitted.
+
+                    </p>
+
+                {% endfor %}
+
+            </section>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<style>
+
+    .talent-avatar {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        background: #C4D0C7;
+        color: #203A32;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+
+    .talent-title {
+        color: #537B68;
+        font-size: 14px;
+    }
+
+    .talent-section {
+        margin-top: 20px;
+    }
+
+    .talent-section h4 {
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+
+    .talent-rating {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 14px;
+        margin: 15px 0;
+    }
+
+    .talent-star {
+        color: #B28B36;
+        font-size: 21px;
+    }
+
+    .review-count {
+        color: #53665D;
+        font-size: 12px;
+    }
+
+</style>
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            DISCOVER EXCEPTIONAL TALENT
+        </span>
+
+        <h1>Intelligence. Meets expertise.</h1>
+
+        <p>
+            Discover AI professionals, developers and specialists
+            ready to bring your ideas to life.
+        </p>
+
+        {% if session.get('role') == 'Freelancer' %}
+
+            <a class="project-button"
+               href="{{ url_for('freelancer_management.profile') }}">
+
+                Manage My Profile
+
+            </a>
+
+        {% endif %}
+
+    </header>
+
+    <form method="GET"
+          action="{{ url_for('freelancers') }}"
+          class="project-search">
+
+        <input type="search"
+               name="search"
+               value="{{ search }}"
+               placeholder="Search by name, profession or skill...">
+
+        <button type="submit" class="project-button">
+            Search Talent
+        </button>
+
+    </form>
+
+    <p>{{ freelancers|length }} available professionals</p>
+
+    <div class="project-grid">
+
+        {% for freelancer in freelancers %}
+
+        <article class="project-card">
+
+            <div class="talent-avatar">
+                {{ freelancer.FullName[0]|upper }}
+            </div>
+
+            <span class="project-category">
+                AI PROFESSIONAL
+            </span>
+
+            <h3>{{ freelancer.FullName }}</h3>
+
+            <div class="talent-title">
+                {{ freelancer.ProfileTitle }}
+            </div>
+
+            {% set rating = freelancer_ratings.get(
+                freelancer.FreelancerID
+            ) %}
+
+            <div class="talent-rating">
+
+                {% if rating %}
+
+                    <span class="talent-star">★</span>
+
+                    <strong>
+                        {{ "%.1f"|format(rating.average) }}/5
+                    </strong>
+
+                    <span class="review-count">
+                        ({{ rating.count }} reviews)
+                    </span>
+
+                {% else %}
+
+                    <span class="talent-star">☆</span>
+
+                    <span class="review-count">
+                        No reviews yet
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <p>
+                {{ freelancer.Bio or
+                   'Professional biography not provided yet.' }}
+            </p>
+
+            {% if freelancer.SkillList %}
+
+                <div class="talent-section">
+
+                    <h4>Expertise</h4>
+
+                    <div class="project-skills">
+
+                        {% for skill in freelancer.SkillList.split(', ') %}
+
+                            <span>{{ skill }}</span>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+            {% if freelancer.ServiceList %}
+
+                <div class="talent-section">
+
+                    <h4>Offered Services</h4>
+
+                    <div class="project-skills">
+
+                        {% for service in freelancer.ServiceList.split(', ') %}
+
+                            <span>{{ service }}</span>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+            <div class="project-meta">
+
+                <span>Hourly Rate</span>
+
+                <strong>
+                    LKR {{ "{:,.2f}".format(
+                        freelancer.HourlyRate
+                    ) }}/hr
+                </strong>
+
+            </div>
+
+            <span class="project-status">
+                Active Professional
+            </span>
+
+        </article>
+
+        {% else %}
+
+            <div class="project-empty">
+
+                <h2>No freelancers found.</h2>
+
+                <p>Try searching for a different name or skill.</p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

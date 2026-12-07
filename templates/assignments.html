@@ -1,0 +1,422 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<style>
+
+    .assignment-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .assignment-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .assignment-stat {
+        background: #F5F4EC;
+        border: 1px solid #C4D0C7;
+        padding: 24px;
+        border-radius: 8px;
+    }
+
+    .assignment-stat span {
+        font-size: 13px;
+        color: #53665D;
+    }
+
+    .assignment-stat h2 {
+        font-size: 34px;
+        margin: 12px 0 0;
+    }
+
+    .assignment-details {
+        background: #F5F4EC;
+        border-radius: 6px;
+        padding: 18px;
+        margin: 20px 0;
+    }
+
+    .assignment-detail {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 10px 0;
+        font-size: 13px;
+        border-bottom: 1px solid #D2DCD3;
+    }
+
+    .assignment-detail:last-child {
+        border-bottom: none;
+    }
+
+    .assignment-progress {
+        height: 7px;
+        border-radius: 10px;
+        background: #E3EBE4;
+        overflow: hidden;
+        margin: 20px 0;
+    }
+
+    .assignment-progress-fill {
+        background: #729D89;
+        height: 100%;
+        border-radius: 10px;
+    }
+
+    .assignment-actions {
+        margin-top: 20px;
+    }
+
+    @media (max-width: 800px) {
+
+        .assignment-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .assignment-summary {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+</style>
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            {{ role|upper }} WORKSPACE / ASSIGNMENTS
+        </span>
+
+        <h1>My Assignments.</h1>
+
+        <p>
+            Manage ongoing projects and track completed work.
+        </p>
+
+        {% if role == 'Client' %}
+
+            <a class="project-secondary"
+               href="{{ url_for('auth.client_dashboard') }}">
+                Back to Dashboard
+            </a>
+
+        {% else %}
+
+            <a class="project-secondary"
+               href="{{ url_for('auth.freelancer_dashboard') }}">
+                Back to Dashboard
+            </a>
+
+        {% endif %}
+
+    </header>
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="project-message">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <div class="assignment-summary">
+
+        <div class="assignment-stat">
+
+            <span>Assigned Projects</span>
+
+            <h2>
+                {{ assignments|selectattr(
+                    'AssignmentStatus',
+                    'equalto',
+                    'Assigned'
+                )|list|length }}
+            </h2>
+
+        </div>
+
+        <div class="assignment-stat">
+
+            <span>In Progress</span>
+
+            <h2>
+                {{ assignments|selectattr(
+                    'AssignmentStatus',
+                    'equalto',
+                    'In Progress'
+                )|list|length }}
+            </h2>
+
+        </div>
+
+        <div class="assignment-stat">
+
+            <span>Completed Projects</span>
+
+            <h2>
+                {{ assignments|selectattr(
+                    'AssignmentStatus',
+                    'equalto',
+                    'Completed'
+                )|list|length }}
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div class="assignment-grid">
+
+        {% for assignment in assignments %}
+
+        <article class="project-card">
+
+            <span class="project-category">
+                ASSIGNMENT #{{ assignment.AssignmentID }}
+            </span>
+
+            <h3>{{ assignment.ProjectTitle }}</h3>
+
+            <span class="project-category">
+                {{ assignment.ServiceName }}
+            </span>
+
+            <p>{{ assignment.Description }}</p>
+
+            {% if assignment.AssignmentStatus == 'Assigned' %}
+
+                <span class="project-status">
+                    Assigned
+                </span>
+
+                {% set progress = 33 %}
+
+            {% elif assignment.AssignmentStatus == 'In Progress' %}
+
+                <span class="project-status"
+                      style="background:#F5E9CD;color:#82601B;">
+                    In Progress
+                </span>
+
+                {% set progress = 66 %}
+
+            {% elif assignment.AssignmentStatus == 'Completed' %}
+
+                <span class="project-status"
+                      style="background:#E2F1E7;color:#28764D;">
+                    Completed
+                </span>
+
+                {% set progress = 100 %}
+
+            {% else %}
+
+                <span class="project-status">
+                    {{ assignment.AssignmentStatus }}
+                </span>
+
+                {% set progress = 0 %}
+
+            {% endif %}
+
+            <div class="assignment-progress">
+
+                <div class="assignment-progress-fill"
+                     style="width: {{ progress }}%;">
+                </div>
+
+            </div>
+
+            <div class="assignment-details">
+
+                <div class="assignment-detail">
+
+                    <span>Client</span>
+
+                    <strong>
+                        {{ assignment.ClientName }}
+                    </strong>
+
+                </div>
+
+                <div class="assignment-detail">
+
+                    <span>Freelancer</span>
+
+                    <strong>
+                        {{ assignment.FreelancerName }}
+                    </strong>
+
+                </div>
+
+                <div class="assignment-detail">
+
+                    <span>Agreed Amount</span>
+
+                    <strong>
+                        LKR {{ "{:,.2f}".format(
+                            assignment.BidAmount
+                        ) }}
+                    </strong>
+
+                </div>
+
+                <div class="assignment-detail">
+
+                    <span>Delivery Duration</span>
+
+                    <strong>
+                        {{ assignment.DeliveryDays }} days
+                    </strong>
+
+                </div>
+
+                <div class="assignment-detail">
+
+                    <span>Start Date</span>
+
+                    <strong>
+                        {{ assignment.StartDate.strftime(
+                            '%d %b %Y'
+                        ) }}
+                    </strong>
+
+                </div>
+
+                <div class="assignment-detail">
+
+                    <span>Project Deadline</span>
+
+                    <strong>
+                        {{ assignment.Deadline.strftime(
+                            '%d %b %Y'
+                        ) }}
+                    </strong>
+
+                </div>
+
+                <div class="assignment-detail">
+
+                    <span>Completion Date</span>
+
+                    <strong>
+
+                        {% if assignment.EndDate %}
+
+                            {{ assignment.EndDate.strftime(
+                                '%d %b %Y'
+                            ) }}
+
+                        {% else %}
+
+                            Not completed
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="assignment-actions">
+
+                {% if role == 'Freelancer'
+                      and assignment.AssignmentStatus == 'Assigned'
+                      and assignment.ProjectStatus == 'Assigned' %}
+
+                    <form method="POST"
+                          action="{{ url_for(
+                              'assignment_management.update_status',
+                              assignment_id=assignment.AssignmentID
+                          ) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <input type="hidden"
+                               name="action"
+                               value="start">
+
+                        <button type="submit"
+                                class="project-button">
+                            Start Project
+                        </button>
+
+                    </form>
+
+                {% elif role == 'Client'
+                        and assignment.AssignmentStatus == 'In Progress'
+                        and assignment.ProjectStatus == 'In Progress' %}
+
+                    <form method="POST"
+                          action="{{ url_for(
+                              'assignment_management.update_status',
+                              assignment_id=assignment.AssignmentID
+                          ) }}"
+                          onsubmit="return confirm('Confirm that this project has been completed?');">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <input type="hidden"
+                               name="action"
+                               value="complete">
+
+                        <button type="submit"
+                                class="project-button">
+                            Mark as Completed
+                        </button>
+
+                    </form>
+
+                {% elif assignment.AssignmentStatus == 'Completed' %}
+
+                    <p>Project completed successfully.</p>
+
+                {% elif assignment.AssignmentStatus == 'Assigned' %}
+
+                    <p>Waiting for the freelancer to start.</p>
+
+                {% elif assignment.AssignmentStatus == 'In Progress' %}
+
+                    <p>Waiting for client confirmation.</p>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+            <div class="project-empty">
+
+                <h2>No assignments yet.</h2>
+
+                <p>
+                    Accepted proposals will appear here
+                    as project assignments.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

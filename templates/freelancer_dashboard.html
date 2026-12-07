@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            FREELANCER WORKSPACE
+        </span>
+
+        <h1>Your talent. Your future.</h1>
+
+        <p>
+            Discover AI opportunities, manage your work
+            and build your professional presence.
+        </p>
+
+    </header>
+
+    {% set cards = [
+        (
+            'Find Projects',
+            'Explore available AI projects.',
+            'Browse Projects',
+            'projects'
+        ),
+        (
+            'My Proposals',
+            'Track your submitted project proposals.',
+            'View Proposals',
+            'proposal_management.my_proposals'
+        ),
+        (
+            'My Assignments',
+            'Manage assigned projects and monitor progress.',
+            'View Assignments',
+            'assignment_management.assignments'
+        ),
+        (
+            'My Earnings',
+            'View recorded payments for completed projects.',
+            'View Earnings',
+            'payment_management.payments'
+        ),
+        (
+            'My Profile',
+            'Manage professional information, skills and services.',
+            'Edit Profile',
+            'freelancer_management.profile'
+        ),
+        (
+            'Reviews & Ratings',
+            'Review clients and view your professional feedback.',
+            'View Reviews',
+            'review_management.reviews'
+        ),
+        (
+            'Explore Services',
+            'Discover AI service categories.',
+            'View Services',
+            'services'
+        )
+    ] %}
+
+    <div class="project-grid">
+
+        {% for title, description, button, endpoint in cards %}
+
+            <article class="project-card">
+
+                <span class="project-category">
+                    0{{ loop.index }} / WORKSPACE
+                </span>
+
+                <h2>{{ title }}</h2>
+
+                <p>{{ description }}</p>
+
+                <a class="project-button"
+                   href="{{ url_for(endpoint) }}">
+
+                    {{ button }}
+
+                </a>
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('auth.logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button class="project-secondary" type="submit">
+            Sign Out
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

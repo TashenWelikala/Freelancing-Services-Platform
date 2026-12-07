@@ -1,0 +1,250 @@
+.project-workspace {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 60px 30px;
+    color: #203A32;
+}
+
+.project-header {
+    margin-bottom: 40px;
+}
+
+.project-header h1 {
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.1;
+    margin: 18px 0;
+    color: #203A32;
+}
+
+.project-header p {
+    color: #53665D;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.project-eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #537B68;
+}
+
+.project-panel {
+    background: #F5F4EC;
+    border: 1px solid #C4D0C7;
+    border-radius: 10px;
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+.project-panel h2 {
+    margin-top: 0;
+    margin-bottom: 25px;
+}
+
+.project-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.project-form label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.project-form input:not([type="checkbox"]),
+.project-form select,
+.project-form textarea,
+.project-search input {
+    width: 100%;
+    box-sizing: border-box;
+    background: #FFFFFF;
+    color: #203A32;
+    border: 1px solid #C4D0C7;
+    border-radius: 6px;
+    padding: 14px;
+    font: inherit;
+}
+
+.project-form textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+.project-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.project-form-grid label {
+    display: block;
+    margin-bottom: 10px;
+}
+
+.project-button {
+    display: inline-block;
+    background: #203A32;
+    color: #FFFFFF;
+    text-decoration: none;
+    border: none;
+    border-radius: 6px;
+    padding: 14px 22px;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.project-button:hover {
+    background: #45665A;
+}
+
+.project-secondary {
+    display: inline-block;
+    padding: 12px 18px;
+    background: transparent;
+    border: 1px solid #729D89;
+    color: #203A32;
+    text-decoration: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.project-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.project-card {
+    background: #FFFFFF;
+    border: 1px solid #C4D0C7;
+    border-radius: 10px;
+    padding: 25px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.project-card h3 {
+    font-size: 24px;
+    margin: 18px 0;
+}
+
+.project-card p {
+    color: #53665D;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+.project-category {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #537B68;
+    text-transform: uppercase;
+}
+
+.project-meta {
+    border-top: 1px solid #E3EBE4;
+    padding-top: 18px;
+    margin: 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.project-meta strong {
+    font-size: 21px;
+}
+
+.project-meta span {
+    font-size: 12px;
+    color: #53665D;
+}
+
+.project-status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 5px;
+    background: #E3EBE4;
+    color: #203A32;
+    font-size: 12px;
+}
+
+.project-skills,
+.skill-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.project-skills span,
+.skill-option {
+    background: #E3EBE4;
+    padding: 9px 13px;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+.skill-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.project-search {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.project-message {
+    padding: 15px;
+    background: #E3EBE4;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.project-empty {
+    grid-column: 1 / -1;
+    padding: 50px 25px;
+    text-align: center;
+    background: #F5F4EC;
+    border: 1px dashed #C4D0C7;
+    border-radius: 8px;
+    color: #53665D;
+}
+
+@media (max-width: 1000px) {
+
+    .project-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .project-grid,
+    .project-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .project-workspace {
+        padding: 30px 15px;
+    }
+
+    .project-panel {
+        padding: 20px;
+    }
+
+    .project-search {
+        flex-direction: column;
+    }
+
+}

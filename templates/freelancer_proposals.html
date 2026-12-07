@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            FREELANCER WORKSPACE / 02
+        </span>
+
+        <h1>My Proposals.</h1>
+
+        <p>Track your applications and upcoming opportunities.</p>
+
+        <a class="project-secondary"
+           href="{{ url_for('auth.freelancer_dashboard') }}">
+            Back to Dashboard
+        </a>
+
+    </header>
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="project-message">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <div class="project-grid">
+
+        {% for proposal in proposals %}
+
+        <article class="project-card">
+
+            <span class="project-category">
+                PROPOSAL #{{ proposal.ProposalID }}
+            </span>
+
+            <h3>{{ proposal.ProjectTitle }}</h3>
+
+            <p>{{ proposal.CoverLetter }}</p>
+
+            <div class="project-meta">
+
+                <strong>
+                    LKR {{ "{:,.2f}".format(proposal.BidAmount) }}
+                </strong>
+
+                <span>
+                    Delivery: {{ proposal.DeliveryDays }} days
+                </span>
+
+                <span>
+                    Submitted:
+                    {{ proposal.ProposalDate.strftime('%d %b %Y') }}
+                </span>
+
+            </div>
+
+            {% if proposal.ProposalStatus == 'Accepted' %}
+
+                <span class="project-status"
+                      style="background:#E2F1E7;color:#28764D;">
+                    Accepted
+                </span>
+
+            {% elif proposal.ProposalStatus == 'Rejected' %}
+
+                <span class="project-status"
+                      style="background:#FBE5E5;color:#A33939;">
+                    Rejected
+                </span>
+
+            {% else %}
+
+                <span class="project-status"
+                      style="background:#F5E9CD;color:#82601B;">
+                    Pending
+                </span>
+
+            {% endif %}
+
+        </article>
+
+        {% else %}
+
+            <div class="project-empty">
+
+                <h2>No proposals submitted yet.</h2>
+
+                <p>Explore available projects and start applying.</p>
+
+                <a class="project-button"
+                   href="{{ url_for('projects') }}">
+                    Browse Projects
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

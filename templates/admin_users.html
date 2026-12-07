@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='admin.css') }}">
+
+<style>
+    .user-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .user-filters input,
+    .user-filters select {
+        padding: 12px;
+        border: 1px solid #C4D0C7;
+        border-radius: 6px;
+        background: white;
+        color: #203A32;
+        font: inherit;
+    }
+
+    .user-filters input {
+        flex: 1;
+        min-width: 180px;
+    }
+
+    .filter-button {
+        padding: 12px 20px;
+        background: #203A32;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        background: white;
+        border: 1px solid #C4D0C7;
+        border-radius: 8px;
+    }
+
+    .users-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .users-table th {
+        background: #E3EBE4;
+        text-align: left;
+        font-size: 12px;
+        padding: 16px;
+    }
+
+    .users-table td {
+        padding: 16px;
+        border-bottom: 1px solid #E3EBE4;
+        font-size: 14px;
+    }
+
+    .status-active {
+        color: #28764D;
+        background: #E2F1E7;
+        padding: 6px 10px;
+        border-radius: 5px;
+    }
+
+    .status-inactive {
+        color: #A33939;
+        background: #FBE5E5;
+        padding: 6px 10px;
+        border-radius: 5px;
+    }
+
+    .action-button {
+        padding: 8px 12px;
+        border: 1px solid #C4D0C7;
+        border-radius: 5px;
+        background: #F5F4EC;
+        color: #203A32;
+        cursor: pointer;
+    }
+
+    .action-button:hover {
+        background: #E3EBE4;
+    }
+
+    .message {
+        padding: 15px;
+        background: #E3EBE4;
+        margin-bottom: 20px;
+        border-radius: 6px;
+    }
+
+    .empty-state {
+        padding: 40px;
+        text-align: center;
+        color: #53665D;
+    }
+</style>
+
+<div class="admin-layout">
+
+    {% include "admin_sidebar.html" %}
+
+    <main class="admin-main">
+
+        <div class="admin-header">
+
+            <div>
+                <span class="admin-eyebrow">
+                    PLATFORM MANAGEMENT / 02
+                </span>
+
+                <h1>User Management.</h1>
+
+                <p>
+                    Manage registered accounts and access.
+                </p>
+            </div>
+
+            <span class="admin-role">Administrator</span>
+
+        </div>
+
+        {% for message in get_flashed_messages() %}
+
+            <div class="message">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+        <form method="GET"
+              action="{{ url_for('admin_users.users') }}"
+              class="user-filters">
+
+            <input type="search"
+                   name="search"
+                   placeholder="Search by email..."
+                   value="{{ search }}">
+
+            <select name="role">
+
+                <option value="">All Roles</option>
+
+                {% for item in ['Admin', 'Client', 'Freelancer'] %}
+
+                    <option value="{{ item }}"
+                        {% if role == item %}selected{% endif %}>
+
+                        {{ item }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <select name="status">
+
+                <option value="">All Statuses</option>
+
+                <option value="1"
+                    {% if status == '1' %}selected{% endif %}>
+                    Active
+                </option>
+
+                <option value="0"
+                    {% if status == '0' %}selected{% endif %}>
+                    Inactive
+                </option>
+
+            </select>
+
+            <button class="filter-button" type="submit">
+                Search
+            </button>
+
+            <a href="{{ url_for('admin_users.users') }}">
+                Reset
+            </a>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table class="users-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email Address</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for user in users %}
+
+                    <tr>
+
+                        <td>{{ user.UserID }}</td>
+
+                        <td>{{ user.Email }}</td>
+
+                        <td>{{ user.Role }}</td>
+
+                        <td>
+
+                            {% if user.IsActive %}
+
+                                <span class="status-active">
+                                    Active
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-inactive">
+                                    Inactive
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ user.CreatedDate.strftime('%d %b %Y') }}
+                        </td>
+
+                        <td>
+
+                            {% if user.Role != 'Admin' %}
+
+                                <form method="POST"
+                                      action="{{ url_for(
+                                          'admin_users.update_status',
+                                          user_id=user.UserID
+                                      ) }}">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <input type="hidden"
+                                           name="active"
+                                           value="{{ 0 if user.IsActive else 1 }}">
+
+                                    <button type="submit"
+                                            class="action-button">
+
+                                        {{ 'Deactivate' if user.IsActive
+                                           else 'Activate' }}
+
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                Protected
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            No matching user accounts found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

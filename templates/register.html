@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="auth-container">
+
+    <h1>Create an account.</h1>
+    <p>Your next opportunity starts here.</p>
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label>Full Name</label>
+        <input type="text" name="full_name" required>
+
+        <label>Email Address</label>
+        <input type="email" name="email" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               minlength="8" required>
+
+        <label>Account Type</label>
+        <select name="role" id="role" required>
+            <option value="Client">Client</option>
+            <option value="Freelancer">Freelancer</option>
+        </select>
+
+        <div id="client-fields">
+            <label>Client Type</label>
+            <select name="client_type">
+                <option value="Individual">Individual</option>
+                <option value="Organization">Organization</option>
+            </select>
+        </div>
+
+        <div id="freelancer-fields" style="display: none;">
+            <label>Professional Title</label>
+            <input type="text" name="profile_title"
+                   placeholder="AI Developer">
+
+            <label>Hourly Rate (LKR)</label>
+            <input type="number" name="hourly_rate"
+                   min="0" step="0.01">
+        </div>
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <p>Already have an account?
+        <a href="{{ url_for('auth.login') }}">Sign in</a>
+    </p>
+
+</section>
+
+<script>
+    const role = document.getElementById("role");
+
+    function updateFields() {
+        const isClient = role.value === "Client";
+
+        document.getElementById("client-fields").style.display =
+            isClient ? "block" : "none";
+
+        document.getElementById("freelancer-fields").style.display =
+            isClient ? "none" : "block";
+    }
+
+    role.addEventListener("change", updateFields);
+    updateFields();
+</script>
+
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='project.css') }}">
+
+<div class="project-workspace">
+
+    <header class="project-header">
+
+        <span class="project-eyebrow">
+            FREELANCER WORKSPACE
+        </span>
+
+        <h1>Submit a proposal.</h1>
+
+        <p>Show the client why you are the right person for the project.</p>
+
+        <a class="project-secondary"
+           href="{{ url_for('projects') }}">
+            Back to Projects
+        </a>
+
+    </header>
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="project-message">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <section class="project-panel">
+
+        <span class="project-category">
+            {{ project.ServiceName }}
+        </span>
+
+        <h2>{{ project.ProjectTitle }}</h2>
+
+        <p>{{ project.Description }}</p>
+
+        <div class="project-meta">
+
+            <strong>
+                Budget: LKR {{ "{:,.2f}".format(project.Budget) }}
+            </strong>
+
+            <span>
+                Deadline:
+                {{ project.Deadline.strftime('%d %b %Y') }}
+            </span>
+
+        </div>
+
+    </section>
+
+    <section class="project-panel">
+
+        <h2>Your proposal.</h2>
+
+        <form method="POST"
+              action="{{ url_for(
+                  'proposal_management.submit_proposal',
+                  project_id=project.ProjectID
+              ) }}"
+              class="project-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="project-form-grid">
+
+                <div>
+
+                    <label>Bid Amount (LKR)</label>
+
+                    <input type="number"
+                           name="bid_amount"
+                           min="0.01"
+                           max="9999999999.99"
+                           step="0.01"
+                           required>
+
+                </div>
+
+                <div>
+
+                    <label>Delivery Days</label>
+
+                    <input type="number"
+                           name="delivery_days"
+                           min="1"
+                           max="3650"
+                           step="1"
+                           required>
+
+                </div>
+
+            </div>
+
+            <label>Cover Letter</label>
+
+            <textarea name="cover_letter"
+                      maxlength="1000"
+                      placeholder="Explain your experience and how you will complete this project..."
+                      required></textarea>
+
+            <button type="submit" class="project-button">
+                Submit Proposal
+            </button>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}
