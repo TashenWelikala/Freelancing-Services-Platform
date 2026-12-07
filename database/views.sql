@@ -5,9 +5,7 @@ IF DB_NAME() = N'FreelanceDB'
     THROW 53004, 'FreelanceDB view installation requires the clean-install session established by schema.sql.', 1;
 GO
 
--- ==========================================
 -- VIEW 01: FREELANCER PERFORMANCE
--- ==========================================
 
 CREATE OR ALTER VIEW dbo.vw_FreelancerPerformance
 AS
@@ -83,9 +81,7 @@ INNER JOIN Users u
 GO
 
 
--- ==========================================
 -- VIEW 02: PROJECT OVERVIEW
--- ==========================================
 
 CREATE OR ALTER VIEW dbo.vw_ProjectOverview
 AS
